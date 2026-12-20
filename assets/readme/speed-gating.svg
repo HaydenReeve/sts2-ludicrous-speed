@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="440" viewBox="0 0 1200 440"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Ludicrous Speed gating flow</title>
+  <desc id="desc">Each frame in Slay the Spire 2, Ludicrous Speed checks Fast Mode, active combat, and pause or prompt gates. Active combat actions and non-play phases run at 4x Engine.TimeScale with hitstop skipped. Idle play, co-op teammate waits, overlays, modals, pause, and map screens stay at 1x.</desc>
+
+  <rect width="1200" height="440" rx="20" fill="#11161C"/>
+
+  <!-- Header -->
+  <g id="header" transform="translate(56 48)">
+    <g id="motif" transform="translate(0 4)">
+      <path d="M0 0 L18 14 L0 28" fill="none" stroke="#E5A93B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 0 L34 14 L16 28" fill="none" stroke="#E5A93B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="50" y="27" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="28" font-weight="700">Frame-by-Frame Speed Gating</text>
+    <text x="1088" y="25" text-anchor="end" fill="#9AA6B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">ProcessFrame</text>
+    <line x1="0" y1="48" x2="1088" y2="48" stroke="#2E3A49" stroke-width="1.5"/>
+  </g>
+
+  <!-- Step 1: Frame Snapshot -->
+  <g id="snapshot-box" transform="translate(56 138)">
+    <rect width="268" height="218" rx="14" fill="#1A222C" stroke="#2E3A49" stroke-width="2"/>
+    <text x="24" y="42" fill="#9AA6B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">1. SNAPSHOT</text>
+    <text x="24" y="84" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600">Live Game State</text>
+    <text x="24" y="122" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Fast Mode setting</text>
+    <text x="24" y="152" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Combat &amp; action queue</text>
+    <text x="24" y="182" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Pause, modal &amp; map UI</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <g id="arrow-1">
+    <path d="M324 247 L384 247" fill="none" stroke="#6B7785" stroke-width="3" stroke-linecap="round"/>
+    <path d="M372 238 L386 247 L372 256" fill="none" stroke="#6B7785" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Step 2: Policy Check -->
+  <g id="policy-box" transform="translate(388 138)">
+    <rect width="318" height="218" rx="14" fill="#1A222C" stroke="#2E3A49" stroke-width="2"/>
+    <text x="24" y="42" fill="#9AA6B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">2. POLICY</text>
+    <text x="24" y="84" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600">Should Accelerate?</text>
+    <text x="24" y="122" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Mod on + Fast Mode active</text>
+    <text x="24" y="152" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">In combat, no prompts open</text>
+    <text x="24" y="182" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Action running or busy phase</text>
+  </g>
+
+  <!-- Branch connectors 2 -> 3A / 3B -->
+  <g id="branch-arrows">
+    <path d="M706 200 L752 200 Q766 200 766 186 L766 182 Q766 174 780 174 L806 174" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M794 165 L808 174 L794 183" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="738" y="188" text-anchor="middle" fill="#E5A93B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">YES</text>
+
+    <path d="M706 294 L752 294 Q766 294 766 308 L766 312 Q766 320 780 320 L806 320" fill="none" stroke="#5FA8A0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M794 311 L808 320 L794 329" fill="none" stroke="#5FA8A0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="738" y="328" text-anchor="middle" fill="#5FA8A0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">NO</text>
+  </g>
+
+  <!-- Outcome 3A: Accelerated -->
+  <g id="outcome-fast" transform="translate(812 114)">
+    <rect width="332" height="122" rx="14" fill="#2D2414" stroke="#E5A93B" stroke-width="2.5"/>
+    <rect x="22" y="20" width="90" height="34" rx="8" fill="#E5A93B"/>
+    <text x="67" y="44" text-anchor="middle" fill="#11161C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700">4x</text>
+    <text x="128" y="44" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="700">Engine.TimeScale</text>
+    <text x="22" y="80" fill="#EBD8B5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Chains, card adds &amp; enemy turns</text>
+    <text x="22" y="106" fill="#C9B081" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18">Hitstop skipped while active</text>
+  </g>
+
+  <!-- Outcome 3B: Normal Speed -->
+  <g id="outcome-normal" transform="translate(812 256)">
+    <rect width="332" height="122" rx="14" fill="#162628" stroke="#5FA8A0" stroke-width="2.5"/>
+    <rect x="22" y="20" width="90" height="34" rx="8" fill="#5FA8A0"/>
+    <text x="67" y="44" text-anchor="middle" fill="#11161C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700">1x</text>
+    <text x="128" y="44" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="700">Normal Speed</text>
+    <text x="22" y="80" fill="#C2DCDA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Idle play &amp; co-op teammate wait</text>
+    <text x="22" y="106" fill="#8FB8B4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18">Choices, pause &amp; map stay 1x</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="56" y="408" fill="#9AA6B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">affects_gameplay: false · default speedMultiplier: 4.0 (clamped 1.0–8.0) · zero required dependencies</text>
+</svg>
