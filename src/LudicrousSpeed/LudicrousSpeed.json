@@ -1,0 +1,13 @@
+{
+  "id": "LudicrousSpeed",
+  "name": "Ludicrous Speed",
+  "author": "HaydenReeve",
+  "description": "Accelerates Slay the Spire 2 during Fast Mode combat actions and triggered effect chains while keeping idle play at normal speed.",
+  "version": "0.1.0",
+  "min_game_version": "0.115.0",
+  "has_pck": false,
+  "has_dll": true,
+  "extra_dlls": ["LudicrousSpeed.Core.dll"],
+  "dependencies": [],
+  "affects_gameplay": false
+}

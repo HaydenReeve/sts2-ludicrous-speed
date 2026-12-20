@@ -1,0 +1,9 @@
+{
+  "title": "Ludicrous Speed | 快速模式再加速",
+  "description": "[h1]Make Fast Mode fast[/h1]\nLudicrous Speed speeds up Slay the Spire 2 while you have Fast Mode on and combat actions resolve, then drops back to normal speed while you think or pick cards.\n\nVanilla Fast Mode skips only some animations. Triggered effects that add status cards or chain automatic plays still force long waits. Ludicrous Speed accelerates Godot's engine time scale during active combat actions and non-play phases.\n[list]\n[*][b]Active combat actions and triggered chains:[/b] runs at 4x speed by default (configurable in [b]settings.json[/b]).\n[*][b]Idle play, waiting for co-op teammates, card choices, pause, and map screens:[/b] returns to 1x speed.\n[*][b]Doesn't affect gameplay:[/b] declares affects_gameplay as false and doesn't depend on other mods.\n[/list]\n\nThe source is on [url=https://github.com/HaydenReeve/sts2-ludicrous-speed]GitHub[/url] under the GPL-3.0 licence.\n\n[hr][/hr]\n\n[h1]让快速模式真正快起来[/h1]\nLudicrous Speed 会在你开启快速模式且战斗动作结算时加速《杀戮尖塔2》，并在你思考或选牌时恢复正常速度。\n\n原版快速模式只缩短了部分动画，触发效果（例如向牌堆添加状态牌或连锁自动出牌）仍然会等待较长时间。Ludicrous Speed 在战斗动作执行和非出牌阶段提高引擎时间倍率。\n[list]\n[*][b]战斗动作与连锁结算：[/b]默认 4 倍速（可在 [b]settings.json[/b] 中调整）。\n[*][b]等待操作、等待联机队友、选牌界面、暂停与地图界面：[/b]自动恢复 1 倍速。\n[*][b]不影响核心玩法：[/b]声明 affects_gameplay 为 false，无任何前置依赖。\n[/list]\n\n源代码以 GPL-3.0 许可证发布在 [url=https://github.com/HaydenReeve/sts2-ludicrous-speed]GitHub[/url] 上。\n\n中文内容由 AI 翻译。\n\n[img]https://i.imgur.com/kn4gXUT.gif[/img]",
+  "visibility": null,
+  "changeNote": "First release.",
+  "tags": null,
+  "dependencies": [],
+  "contentDescriptors": []
+}

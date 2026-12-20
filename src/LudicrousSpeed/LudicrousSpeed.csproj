@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>LudicrousSpeed</AssemblyName>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Sts2GameDir Condition="'$(Sts2GameDir)' == ''">$(STS2_GAME_DIR)</Sts2GameDir>
+    <Sts2ModDeployDir>$(Sts2GameDir)\mods\LudicrousSpeed</Sts2ModDeployDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-only reference assemblies for sts2 and 0Harmony; the game supplies the real ones at runtime. -->
+    <PackageReference Include="lamali.StS2.RefLib" Version="[0.115.0]" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LudicrousSpeed.Core\LudicrousSpeed.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ModPayloadFile Include="$(TargetPath);$(TargetDir)LudicrousSpeed.Core.dll;$(MSBuildProjectDirectory)\LudicrousSpeed.json" />
+  </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(Sts2GameDir)' != '' And Exists('$(Sts2GameDir)')">
+    <MakeDir Directories="$(Sts2ModDeployDir)" />
+    <Copy SourceFiles="@(ModPayloadFile)" DestinationFolder="$(Sts2ModDeployDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <PropertyGroup>
+    <WorkshopSourceDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..\assets\workshop'))</WorkshopSourceDir>
+    <WorkshopUploadDir>$(ArtifactsPath)\workshop</WorkshopUploadDir>
+    <WorkshopImageMaxBytes>1000000</WorkshopImageMaxBytes>
+  </PropertyGroup>
+
+  <UsingTask TaskName="CheckWorkshopImageSizes" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Images ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <MaxBytes ParameterType="System.Int64" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        foreach (var image in Images)
+        {
+            long length = new System.IO.FileInfo(image.ItemSpec).Length;
+            if (length >= MaxBytes)
+            {
+                Log.LogError("Steam Workshop image {0} is {1} bytes; Steam accepts images under {2} bytes.", image.ItemSpec, length, MaxBytes);
+            }
+        }
+        return !Log.HasLoggedErrors;
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PackageWorkshop" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And Exists('$(WorkshopSourceDir)workshop.json') And Exists('$(WorkshopSourceDir)image.png')">
+    <ItemGroup>
+      <WorkshopPreview Include="$(WorkshopSourceDir)previews\*" />
+    </ItemGroup>
+    <CheckWorkshopImageSizes Images="$(WorkshopSourceDir)image.png;@(WorkshopPreview)" MaxBytes="$(WorkshopImageMaxBytes)" />
+    <!-- Keep mod_id.txt and uploaded_content.txt, which the uploader writes beside workshop.json. -->
+    <RemoveDir Directories="$(WorkshopUploadDir)\content;$(WorkshopUploadDir)\previews" />
+    <Copy SourceFiles="$(WorkshopSourceDir)workshop.json;$(WorkshopSourceDir)image.png" DestinationFolder="$(WorkshopUploadDir)" />
+    <Copy SourceFiles="$(WorkshopSourceDir)mod_id.txt" DestinationFolder="$(WorkshopUploadDir)" Condition="Exists('$(WorkshopSourceDir)mod_id.txt')" />
+    <Copy SourceFiles="@(WorkshopPreview)" DestinationFolder="$(WorkshopUploadDir)\previews" Condition="'@(WorkshopPreview)' != ''" />
+    <Copy SourceFiles="@(ModPayloadFile)" DestinationFolder="$(WorkshopUploadDir)\content" />
+  </Target>
+</Project>
