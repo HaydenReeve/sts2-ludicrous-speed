@@ -1,0 +1,48 @@
+namespace LudicrousSpeed.Core;
+
+/// <summary>
+///     Point-in-time snapshot of game state used to decide whether combat should accelerate.
+/// </summary>
+/// <param name="IsFastMode">
+///     Whether vanilla Fast Mode is set to <c>Fast</c>.
+/// </param>
+/// <param name="IsInCombat">
+///     Whether a combat encounter is in progress.
+/// </param>
+/// <param name="IsCombatEnding">
+///     Whether combat is ending or already over.
+/// </param>
+/// <param name="IsCombatPaused">Whether combat itself is paused.</param>
+/// <param name="IsActionRunning">
+///     Whether the game's action executor is actively running an action.
+/// </param>
+/// <param name="IsActionPaused">
+///     Whether the action executor waits on player input or an external pause.
+/// </param>
+/// <param name="Phase">The synchronised combat phase.</param>
+/// <param name="HasOverlayOpen">
+///     Whether an overlay screen (including card selection screens) is open.
+/// </param>
+/// <param name="HasModalOpen">Whether a modal dialogue is open.</param>
+/// <param name="HasCapstoneOpen">
+///     Whether a capstone screen (such as deck view or settings) is open.
+/// </param>
+/// <param name="IsMapOpen">Whether the map screen is open.</param>
+/// <param name="IsInHandCardSelection">
+///     Whether the player hand is in a card-selection prompt.
+/// </param>
+public readonly record struct SpeedSnapshot
+(
+    bool IsFastMode,
+    bool IsInCombat,
+    bool IsCombatEnding,
+    bool IsCombatPaused,
+    bool IsActionRunning,
+    bool IsActionPaused,
+    CombatPhase Phase,
+    bool HasOverlayOpen,
+    bool HasModalOpen,
+    bool HasCapstoneOpen,
+    bool IsMapOpen,
+    bool IsInHandCardSelection
+);
