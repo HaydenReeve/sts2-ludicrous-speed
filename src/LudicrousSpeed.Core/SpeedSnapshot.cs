@@ -3,9 +3,6 @@ namespace LudicrousSpeed.Core;
 /// <summary>
 ///     Point-in-time snapshot of game state used to decide whether combat should accelerate.
 /// </summary>
-/// <param name="IsFastMode">
-///     Whether vanilla Fast Mode is set to <c>Fast</c>.
-/// </param>
 /// <param name="IsInCombat">
 ///     Whether a combat encounter is in progress.
 /// </param>
@@ -31,9 +28,11 @@ namespace LudicrousSpeed.Core;
 /// <param name="IsInHandCardSelection">
 ///     Whether the player hand is in a card-selection prompt.
 /// </param>
+/// <param name="IsChainWaitPending">
+///     Whether a wait that vanilla Fast Mode ignores (a plain <c>Cmd.Wait</c>) is running.
+/// </param>
 public readonly record struct SpeedSnapshot
 (
-    bool IsFastMode,
     bool IsInCombat,
     bool IsCombatEnding,
     bool IsCombatPaused,
@@ -44,5 +43,6 @@ public readonly record struct SpeedSnapshot
     bool HasModalOpen,
     bool HasCapstoneOpen,
     bool IsMapOpen,
-    bool IsInHandCardSelection
+    bool IsInHandCardSelection,
+    bool IsChainWaitPending
 );
