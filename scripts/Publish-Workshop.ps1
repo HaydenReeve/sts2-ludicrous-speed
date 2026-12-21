@@ -46,6 +46,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 Set-StrictMode -Version Latest
 
 $repoRoot = Split-Path $PSScriptRoot -Parent
@@ -119,7 +120,7 @@ if ($PrepareOnly) {
 Push-Location $UploaderDir
 try {
     $uploadOutput = ''
-    & $uploader upload -w $workspace | Tee-Object -Variable uploadOutput
+    & $uploader upload -w $workspace 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable uploadOutput
     if ($LASTEXITCODE) {
         # The uploader creates the item before it uploads, and names the item ID in its output.
         if ($FirstUpload -and ("$uploadOutput" -match 'with item ID (\d+)')) {

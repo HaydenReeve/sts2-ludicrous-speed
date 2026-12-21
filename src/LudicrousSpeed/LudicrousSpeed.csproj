@@ -40,21 +40,32 @@
       <Code Type="Fragment" Language="cs"><![CDATA[
         foreach (var image in Images)
         {
+            if (!System.IO.File.Exists(image.ItemSpec))
+            {
+                Log.LogError("Steam Workshop image {0} is missing.", image.ItemSpec);
+                continue;
+            }
+
             long length = new System.IO.FileInfo(image.ItemSpec).Length;
             if (length >= MaxBytes)
             {
                 Log.LogError("Steam Workshop image {0} is {1} bytes; Steam accepts images under {2} bytes.", image.ItemSpec, length, MaxBytes);
             }
         }
-        return !Log.HasLoggedErrors;
+
+        if (Log.HasLoggedErrors)
+        {
+            Success = false;
+        }
       ]]></Code>
     </Task>
   </UsingTask>
 
-  <Target Name="PackageWorkshop" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And Exists('$(WorkshopSourceDir)workshop.json') And Exists('$(WorkshopSourceDir)image.png')">
+  <Target Name="PackageWorkshop" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
     <ItemGroup>
       <WorkshopPreview Include="$(WorkshopSourceDir)previews\*" />
     </ItemGroup>
+    <Error Condition="!Exists('$(WorkshopSourceDir)workshop.json')" Text="Missing Steam Workshop metadata: $(WorkshopSourceDir)workshop.json" />
     <CheckWorkshopImageSizes Images="$(WorkshopSourceDir)image.png;@(WorkshopPreview)" MaxBytes="$(WorkshopImageMaxBytes)" />
     <!-- Keep mod_id.txt and uploaded_content.txt, which the uploader writes beside workshop.json. -->
     <RemoveDir Directories="$(WorkshopUploadDir)\content;$(WorkshopUploadDir)\previews" />
