@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Godot;
 
@@ -25,12 +26,7 @@ internal static class LudicrousModeRow
     private const string LABEL = "Ludicrous Mode";
     private const string PAGINATOR_SCRIPT = "res://src/Core/Nodes/Screens/Settings/NPaginator.cs";
 
-    private static readonly LudicrousLevel[] levels =
-    [
-        LudicrousLevel.Off, LudicrousLevel.X1, LudicrousLevel.X2, LudicrousLevel.X4,
-    ];
-
-    private static readonly string[] options = ["Off", "1×", "2×", "4×"];
+    private static readonly LudicrousLevel[] levels = Enum.GetValues<LudicrousLevel>();
 
     private static readonly AccessTools.FieldRef<NPaginator, List<string>> optionsRef
         = AccessTools.FieldRefAccess<NPaginator, List<string>>("_options");
@@ -53,15 +49,9 @@ internal static class LudicrousModeRow
             if (content.HasNode(ROW_NAME))
                 return;
 
-            Node? fastRow = content.GetNodeOrNull("FastMode");
-            Node? shakeRow = content.GetNodeOrNull("Screenshake");
-            Node? divider = content.GetNodeOrNull("CombatSpeedDivider");
-
-            if (fastRow is null || shakeRow is null || divider is null)
-            {
-                LogFailureOnce("the vanilla Fast Mode, Screenshake, or divider node is missing");
-                return;
-            }
+            Node fastRow = content.GetNode("FastMode");
+            Node shakeRow = content.GetNode("Screenshake");
+            Node divider = content.GetNode("CombatSpeedDivider");
 
             Control row = StripScript<Control>(shakeRow.Duplicate());
             row.Name = ROW_NAME;
@@ -75,7 +65,7 @@ internal static class LudicrousModeRow
                 return;
             }
 
-            optionsRef(paginator).AddRange(options);
+            optionsRef(paginator).AddRange(levels.Select(Label));
 
             Node rowDivider = divider.Duplicate();
             rowDivider.Name = DIVIDER_NAME;
@@ -106,24 +96,31 @@ internal static class LudicrousModeRow
         if (!IsOurs(paginator) || index < 0 || index >= levels.Length)
             return;
 
-        labelRef(paginator).SetTextAutoSize(options[index]);
+        string label = Label(levels[index]);
+        labelRef(paginator).SetTextAutoSize(label);
 
         SpeedConfig config = SpeedRuntime.ActiveConfig with { LudicrousMode = levels[index] };
-        SpeedRuntime.UpdateConfig(config);
+        SpeedRuntime.ActiveConfig = config;
         SettingsStore.Save(config);
-        Log.Info($"[LudicrousSpeed] Ludicrous Mode set to {options[index]}.");
+        Log.Info($"[LudicrousSpeed] Ludicrous Mode set to {label}.");
     }
 
+    // Vanilla paginators override OnIndexChanged without calling base, so only this row reaches the postfix.
     private static bool IsOurs(NPaginator paginator)
     {
-        return paginator.GetType() == typeof(NPaginator) && paginator.GetParent()?.Name == ROW_NAME;
+        return paginator.GetParent()?.Name == ROW_NAME;
+    }
+
+    private static string Label(LudicrousLevel level)
+    {
+        return level == LudicrousLevel.Off ? "Off" : $"{(int)level}×";
     }
 
     private static void ShowLevel(NPaginator paginator, LudicrousLevel level)
     {
         int index = Math.Max(Array.IndexOf(levels, level), 0);
         indexRef(paginator) = index;
-        labelRef(paginator).SetTextAutoSize(options[index]);
+        labelRef(paginator).SetTextAutoSize(Label(levels[index]));
     }
 
     private static NPaginator? AttachPaginatorScript(Node node)

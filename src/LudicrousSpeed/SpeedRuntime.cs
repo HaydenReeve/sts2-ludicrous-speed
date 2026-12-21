@@ -34,12 +34,7 @@ internal static class SpeedRuntime
 
     internal static ChainWaitTracker ChainWaits { get; } = new();
 
-    internal static SpeedConfig ActiveConfig { get; private set; } = SpeedConfig.Default;
-
-    internal static void UpdateConfig(SpeedConfig config)
-    {
-        ActiveConfig = config;
-    }
+    internal static SpeedConfig ActiveConfig { get; set; } = SpeedConfig.Default;
 
     internal static void Attach(SpeedConfig config)
     {
