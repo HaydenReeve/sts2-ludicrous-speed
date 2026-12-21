@@ -20,7 +20,9 @@ internal static class SettingsStore
     ///     Reads <c>settings.json</c>, writing the defaults when it is missing. Returns the defaults
     ///     without overwriting the file when it is invalid or unreadable.
     /// </summary>
-    /// <returns>The stored configuration, or <see cref="SpeedConfig.Default"/>.</returns>
+    /// <returns>
+    ///     The stored configuration, or <see cref="SpeedConfig.Default"/>.
+    /// </returns>
     internal static SpeedConfig Load()
     {
         try
@@ -62,6 +64,24 @@ internal static class SettingsStore
                 $"[LudicrousSpeed] Failed to access {SETTINGS_FILE} ({ex.GetType().Name}: {ex.Message}); using defaults."
             );
             return SpeedConfig.Default;
+        }
+    }
+
+    /// <summary>
+    ///     Writes the configuration to <c>settings.json</c>, logging any failure.
+    /// </summary>
+    /// <param name="config">The configuration to store.</param>
+    internal static void Save(SpeedConfig config)
+    {
+        try
+        {
+            ModStorage.For(MOD_ID).WriteText(SETTINGS_FILE, config.ToJson());
+        }
+        catch (Exception ex)
+        {
+            Log.Warn(
+                $"[LudicrousSpeed] Failed to write {SETTINGS_FILE} ({ex.GetType().Name}: {ex.Message}); the change lasts until the game closes."
+            );
         }
     }
 }

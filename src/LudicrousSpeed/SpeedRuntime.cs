@@ -25,7 +25,6 @@ namespace LudicrousSpeed;
 internal static class SpeedRuntime
 {
     private static readonly TimeScaleArbiter arbiter = new();
-    private static SpeedConfig activeConfig = SpeedConfig.Default;
     private static bool loggedChainWait;
     private static SceneTree? attachedTree;
     private static Node? attachedExitNode;
@@ -35,9 +34,16 @@ internal static class SpeedRuntime
 
     internal static ChainWaitTracker ChainWaits { get; } = new();
 
+    internal static SpeedConfig ActiveConfig { get; private set; } = SpeedConfig.Default;
+
+    internal static void UpdateConfig(SpeedConfig config)
+    {
+        ActiveConfig = config;
+    }
+
     internal static void Attach(SpeedConfig config)
     {
-        activeConfig = config;
+        ActiveConfig = config;
 
         if (attachedTree is not null)
             return;
@@ -71,7 +77,7 @@ internal static class SpeedRuntime
 
         try
         {
-            bool accelerate = SpeedPolicy.ShouldAccelerate(ReadSnapshot(), activeConfig);
+            bool accelerate = SpeedPolicy.ShouldAccelerate(ReadSnapshot(), ActiveConfig);
 
             if (accelerate && !loggedHitStopSkip)
             {
@@ -104,7 +110,7 @@ internal static class SpeedRuntime
                 Log.Info("[LudicrousSpeed] Tracked a chain wait during combat.");
             }
 
-            decision = arbiter.Step(snapshot, activeConfig);
+            decision = arbiter.Step(snapshot, ActiveConfig);
         }
         catch (Exception ex)
         {
