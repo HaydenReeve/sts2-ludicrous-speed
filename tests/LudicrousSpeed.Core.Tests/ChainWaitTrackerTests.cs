@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+
 using Xunit;
 
 namespace LudicrousSpeed.Core.Tests;
@@ -5,45 +7,30 @@ namespace LudicrousSpeed.Core.Tests;
 public sealed class ChainWaitTrackerTests
 {
     [Fact]
-    public void IsPending_TracksOverlappingWaitsUntilAllEnd()
+    public void IsPending_TracksOverlappingWaitsUntilAllComplete()
     {
         ChainWaitTracker tracker = new();
+        TaskCompletionSource first = new();
+        TaskCompletionSource second = new();
 
-        long first = tracker.Begin();
-        long second = tracker.Begin();
-        tracker.End(first);
+        tracker.Add(first.Task);
+        tracker.Add(second.Task);
+        first.SetResult();
         bool pendingAfterFirst = tracker.IsPending;
-        tracker.End(second);
+        second.SetCanceled();
 
         Assert.True(pendingAfterFirst);
         Assert.False(tracker.IsPending);
     }
 
     [Fact]
-    public void End_WithoutBegin_NeverGoesNegative()
+    public void Reset_ForgetsWaitsThatNeverComplete()
     {
         ChainWaitTracker tracker = new();
-
-        tracker.End(0);
-        long token = tracker.Begin();
-
-        Assert.True(tracker.IsPending);
-        tracker.End(token);
-        Assert.False(tracker.IsPending);
-    }
-
-    [Fact]
-    public void Reset_IgnoresWaitsThatBeganBeforeIt()
-    {
-        ChainWaitTracker tracker = new();
-        long stale = tracker.Begin();
+        tracker.Add(new TaskCompletionSource().Task);
 
         tracker.Reset();
-        long fresh = tracker.Begin();
-        tracker.End(stale);
 
-        Assert.True(tracker.IsPending);
-        tracker.End(fresh);
         Assert.False(tracker.IsPending);
     }
 }

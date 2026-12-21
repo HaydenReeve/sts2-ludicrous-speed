@@ -12,7 +12,7 @@ public enum LudicrousLevel
     Off = 0,
 
     /// <summary>
-    ///     Waits that vanilla Fast Mode ignores run at the chain speed, and hitstop is skipped; all else
+    ///     Waits that vanilla Fast Mode ignores run at the chain speed, hitstop is skipped, and all else
     ///     runs at vanilla speed.
     /// </summary>
     X1 = 1,

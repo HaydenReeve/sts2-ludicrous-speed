@@ -54,7 +54,7 @@ public static class SpeedPolicy
     /// <param name="config">Active mod configuration.</param>
     /// <returns>
     ///     <c>1.0</c> when Ludicrous Mode does not apply. Otherwise the Ludicrous Mode multiplier, raised
-    ///     to the chain speed while a chain wait is pending, clamped to the allowed range.
+    ///     to the chain speed while a chain wait is pending and clamped to the allowed range.
     /// </returns>
     public static double ComputeTargetTimeScale(SpeedSnapshot snapshot, SpeedConfig config)
     {

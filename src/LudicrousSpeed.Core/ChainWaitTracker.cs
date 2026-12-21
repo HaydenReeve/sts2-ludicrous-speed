@@ -1,63 +1,40 @@
-using System.Threading;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace LudicrousSpeed.Core;
 
 /// <summary>
-///     Counts the chain waits (waits that vanilla Fast Mode ignores) that are running. A wait that
-///     began before the last <see cref="Reset"/> leaves the count untouched when it ends.
+///     Holds the chain waits (waits that vanilla Fast Mode ignores) that are running, as their tasks.
+///     The game adds and reads waits on its main thread.
 /// </summary>
 public sealed class ChainWaitTracker
 {
-    private readonly Lock gate = new();
-    private long generation;
-    private int pending;
+    private readonly List<Task> waits = [];
 
     /// <summary>
-    ///     Whether at least one chain wait is running.
+    ///     Whether at least one tracked chain wait has yet to complete.
     /// </summary>
     public bool IsPending
     {
         get
         {
-            lock (gate)
-                return pending > 0;
+            waits.RemoveAll(wait => wait.IsCompleted);
+            return waits.Count > 0;
         }
     }
 
-    /// <summary>Records the start of a chain wait.</summary>
-    /// <returns>
-    ///     The token to pass to <see cref="End"/> when the wait finishes.
-    /// </returns>
-    public long Begin()
+    /// <summary>
+    ///     Tracks a running chain wait until its task completes.
+    /// </summary>
+    /// <param name="wait">The wait's task.</param>
+    public void Add(Task wait)
     {
-        lock (gate)
-        {
-            pending++;
-            return generation;
-        }
+        waits.Add(wait);
     }
 
-    /// <summary>Records the end of a chain wait.</summary>
-    /// <param name="token">The token <see cref="Begin"/> returned.</param>
-    public void End(long token)
-    {
-        lock (gate)
-        {
-            if (token == generation && pending > 0)
-                pending--;
-        }
-    }
-
-    /// <summary>Forgets every running chain wait.</summary>
+    /// <summary>Forgets every tracked chain wait.</summary>
     public void Reset()
     {
-        lock (gate)
-        {
-            if (pending == 0)
-                return;
-
-            pending = 0;
-            generation++;
-        }
+        waits.Clear();
     }
 }

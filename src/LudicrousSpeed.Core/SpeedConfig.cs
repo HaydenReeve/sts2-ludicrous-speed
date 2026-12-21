@@ -118,16 +118,13 @@ public sealed record SpeedConfig
         return JsonSerializer.Serialize(this, serializerOptions);
     }
 
+    // In v0.1.0, a multiplier of 1.0 or less left the game at vanilla speed, so it maps to Off.
     private static double? LegacyLevel(RawSpeedConfig raw)
     {
-        if (raw.Enabled == false)
+        if (raw.Enabled == false || raw.SpeedMultiplier <= MIN_SPEED_MULTIPLIER)
             return 0;
 
-        return raw.SpeedMultiplier is
-                { } multiplier
-            && double.IsFinite(multiplier)
-                ? Math.Max(multiplier, MIN_SPEED_MULTIPLIER)
-                : raw.SpeedMultiplier;
+        return raw.SpeedMultiplier;
     }
 
     private static LudicrousLevel Snap(double value)

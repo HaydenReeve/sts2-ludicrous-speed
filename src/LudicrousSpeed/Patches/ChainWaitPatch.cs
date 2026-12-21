@@ -20,16 +20,8 @@ internal static class ChainWaitPatch
     // ReSharper disable once UnusedMember.Local — invoked by Harmony via reflection.
     private static void Postfix(Task __result)
     {
-        if (ScaledWaitPatch.IsActive || __result.IsCompleted)
-            return;
-
-        long token = SpeedRuntime.ChainWaits.Begin();
-        __result.ContinueWith(
-            _ => SpeedRuntime.ChainWaits.End(token),
-            CancellationToken.None,
-            TaskContinuationOptions.ExecuteSynchronously,
-            TaskScheduler.Default
-        );
+        if (!ScaledWaitPatch.IsActive && !__result.IsCompleted)
+            SpeedRuntime.ChainWaits.Add(__result);
     }
 }
 
