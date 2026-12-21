@@ -21,20 +21,17 @@ public static class SpeedPolicy
     }
 
     /// <summary>
-    ///     Determines whether the snapshot qualifies for accelerated time scale.
+    ///     Determines whether Ludicrous Mode applies to the snapshot: it is on, and combat is resolving
+    ///     with no prompt, pause, or screen in the way.
     /// </summary>
     /// <param name="snapshot">Game state snapshot.</param>
     /// <param name="config">Active mod configuration.</param>
     /// <returns>
-    ///     <see langword="true"/> when acceleration applies.
+    ///     <see langword="true"/> when Ludicrous Mode applies.
     /// </returns>
     public static bool ShouldAccelerate(SpeedSnapshot snapshot, SpeedConfig config)
     {
-        if (!config.Enabled
-            || !double.IsFinite(config.SpeedMultiplier)
-            || config.SpeedMultiplier <= SpeedConfig.MIN_SPEED_MULTIPLIER
-            || !snapshot.IsFastMode
-            || !snapshot.IsInCombat)
+        if (config.LudicrousMode == LudicrousLevel.Off || !snapshot.IsInCombat)
             return false;
 
         if (snapshot.IsCombatEnding || snapshot.IsCombatPaused || snapshot.IsActionPaused)
@@ -56,12 +53,19 @@ public static class SpeedPolicy
     /// <param name="snapshot">Game state snapshot.</param>
     /// <param name="config">Active mod configuration.</param>
     /// <returns>
-    ///     The clamped configured multiplier when accelerating, or <c>1.0</c> otherwise.
+    ///     <c>1.0</c> when Ludicrous Mode does not apply. Otherwise the Ludicrous Mode multiplier, raised
+    ///     to the chain speed while a chain wait is pending and clamped to the allowed range.
     /// </returns>
     public static double ComputeTargetTimeScale(SpeedSnapshot snapshot, SpeedConfig config)
     {
-        return ShouldAccelerate(snapshot, config)
-            ? Math.Clamp(config.SpeedMultiplier, SpeedConfig.MIN_SPEED_MULTIPLIER, SpeedConfig.MAX_SPEED_MULTIPLIER)
-            : 1.0;
+        if (!ShouldAccelerate(snapshot, config))
+            return 1.0;
+
+        double target = (int)config.LudicrousMode;
+
+        if (snapshot.IsChainWaitPending && double.IsFinite(config.ChainSpeed))
+            target = Math.Max(target, config.ChainSpeed);
+
+        return Math.Clamp(target, SpeedConfig.MIN_SPEED_MULTIPLIER, SpeedConfig.MAX_SPEED_MULTIPLIER);
     }
 }

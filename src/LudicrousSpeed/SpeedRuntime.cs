@@ -15,8 +15,6 @@ using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Runs;
-using MegaCrit.Sts2.Core.Saves;
-using MegaCrit.Sts2.Core.Settings;
 
 namespace LudicrousSpeed;
 
@@ -28,11 +26,14 @@ internal static class SpeedRuntime
 {
     private static readonly TimeScaleArbiter arbiter = new();
     private static SpeedConfig activeConfig = SpeedConfig.Default;
+    private static bool loggedChainWait;
     private static SceneTree? attachedTree;
     private static Node? attachedExitNode;
     private static bool loggedActivation;
     private static bool loggedHitStopSkip;
     private static bool loggedSnapshotError;
+
+    internal static ChainWaitTracker ChainWaits { get; } = new();
 
     internal static void Attach(SpeedConfig config)
     {
@@ -93,7 +94,17 @@ internal static class SpeedRuntime
 
         try
         {
-            decision = arbiter.Step(ReadSnapshot(), activeConfig);
+            SpeedSnapshot snapshot = ReadSnapshot();
+
+            if (!snapshot.IsInCombat)
+                ChainWaits.Reset();
+            else if (snapshot.IsChainWaitPending && !loggedChainWait)
+            {
+                loggedChainWait = true;
+                Log.Info("[LudicrousSpeed] Tracked a chain wait during combat.");
+            }
+
+            decision = arbiter.Step(snapshot, activeConfig);
         }
         catch (Exception ex)
         {
@@ -153,11 +164,6 @@ internal static class SpeedRuntime
 
     private static SpeedSnapshot ReadSnapshot()
     {
-        bool isFastMode = SaveManager.Instance is
-        {
-            IsPrefsLoaded: true, PrefsSave.FastMode: FastModeType.Fast,
-        };
-
         CombatManager? combat = CombatManager.Instance;
         RunManager? run = RunManager.Instance;
         NOverlayStack? overlays = NOverlayStack.Instance;
@@ -181,7 +187,6 @@ internal static class SpeedRuntime
             : CombatPhase.NotInCombat;
 
         return new SpeedSnapshot(
-            isFastMode,
             combat?.IsInProgress ?? false,
             combat?.IsOverOrEnding ?? false,
             combat?.IsPaused ?? false,
@@ -192,7 +197,8 @@ internal static class SpeedRuntime
             hasModalOpen,
             hasCapstoneOpen,
             isMapOpen,
-            isInHandCardSelection
+            isInHandCardSelection,
+            ChainWaits.IsPending
         );
     }
 

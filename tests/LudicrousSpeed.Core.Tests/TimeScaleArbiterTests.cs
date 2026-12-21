@@ -6,12 +6,12 @@ public sealed class TimeScaleArbiterTests
 {
     private static readonly SpeedSnapshot activeSnapshot = new(
         true,
-        true,
         false,
         false,
         true,
         false,
         CombatPhase.PlayPhase,
+        false,
         false,
         false,
         false,
@@ -59,13 +59,13 @@ public sealed class TimeScaleArbiterTests
     }
 
     [Fact]
-    public void Step_ConfigMultiplierChangedWhileActive_ReappliesTarget()
+    public void Step_ChainWaitStartsWhileActive_ReappliesChainSpeed()
     {
         TimeScaleArbiter arbiter = new();
         _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
 
-        SpeedConfig faster = new() { Enabled = true, SpeedMultiplier = 6.0 };
-        TimeScaleDecision updated = arbiter.Step(activeSnapshot, faster);
+        SpeedConfig faster = SpeedConfig.Default with { ChainSpeed = 6.0 };
+        TimeScaleDecision updated = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, faster);
 
         Assert.True(updated.ShouldWrite);
         Assert.True(updated.IsAccelerating);
@@ -74,12 +74,12 @@ public sealed class TimeScaleArbiterTests
     }
 
     [Fact]
-    public void Step_MultiplierDroppedToOneWhileActive_RestoresAndReleasesOwnership()
+    public void Step_LevelDroppedToOneWhileActive_RestoresAndReleasesOwnership()
     {
         TimeScaleArbiter arbiter = new();
         _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
 
-        SpeedConfig unity = new() { Enabled = true, SpeedMultiplier = 1.0 };
+        SpeedConfig unity = SpeedConfig.Default with { LudicrousMode = LudicrousLevel.X1 };
         TimeScaleDecision updated = arbiter.Step(activeSnapshot, unity);
 
         Assert.True(updated.ShouldWrite);
@@ -89,25 +89,25 @@ public sealed class TimeScaleArbiterTests
     }
 
     [Fact]
-    public void Step_MultiplierDeltaWithinEpsilon_ReturnsNoChange()
+    public void Step_ChainSpeedDeltaWithinEpsilon_ReturnsNoChange()
     {
         TimeScaleArbiter arbiter = new();
         _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
 
-        SpeedConfig tiny = new() { Enabled = true, SpeedMultiplier = 4.00005 };
-        TimeScaleDecision decision = arbiter.Step(activeSnapshot, tiny);
+        SpeedConfig tiny = SpeedConfig.Default with { ChainSpeed = 4.00005 };
+        TimeScaleDecision decision = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, tiny);
 
         Assert.False(decision.ShouldWrite);
         Assert.True(arbiter.OwnsTimeScale);
     }
 
     [Fact]
-    public void Step_NonFiniteMultiplier_NeverClaimsOwnershipOrPoisonsState()
+    public void Step_NonFiniteChainSpeed_NeverClaimsOwnershipOrPoisonsState()
     {
         TimeScaleArbiter arbiter = new();
-        SpeedConfig invalid = new() { Enabled = true, SpeedMultiplier = double.NaN };
+        SpeedConfig invalid = new() { LudicrousMode = LudicrousLevel.X1, ChainSpeed = double.NaN };
 
-        TimeScaleDecision decision = arbiter.Step(activeSnapshot, invalid);
+        TimeScaleDecision decision = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, invalid);
 
         Assert.False(decision.ShouldWrite);
         Assert.False(arbiter.OwnsTimeScale);

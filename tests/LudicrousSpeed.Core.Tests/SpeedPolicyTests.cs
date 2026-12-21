@@ -6,7 +6,6 @@ public sealed class SpeedPolicyTests
 {
     private static readonly SpeedSnapshot activePlaySnapshot = new(
         true,
-        true,
         false,
         false,
         true,
@@ -16,50 +15,61 @@ public sealed class SpeedPolicyTests
         false,
         false,
         false,
+        false,
         false
     );
 
-    [Fact]
-    public void ShouldAccelerate_ActiveActionInFastMode_ReturnsTrue()
+    [Theory]
+    [InlineData(LudicrousLevel.X1, 1.0)]
+    [InlineData(LudicrousLevel.X2, 2.0)]
+    [InlineData(LudicrousLevel.X4, 4.0)]
+    public void ComputeTargetTimeScale_ActiveAction_UsesLevelMultiplier(LudicrousLevel level, double expected)
     {
-        Assert.True(SpeedPolicy.ShouldAccelerate(activePlaySnapshot, SpeedConfig.Default));
-        Assert.Equal(
-            SpeedConfig.DEFAULT_SPEED_MULTIPLIER,
-            SpeedPolicy.ComputeTargetTimeScale(activePlaySnapshot, SpeedConfig.Default)
-        );
+        SpeedConfig config = new() { LudicrousMode = level };
+
+        Assert.True(SpeedPolicy.ShouldAccelerate(activePlaySnapshot, config));
+        Assert.Equal(expected, SpeedPolicy.ComputeTargetTimeScale(activePlaySnapshot, config));
     }
 
     [Fact]
-    public void ShouldAccelerate_DisabledConfig_ReturnsFalse()
+    public void ShouldAccelerate_Off_ReturnsFalseEvenDuringChainWait()
     {
-        SpeedConfig config = new() { Enabled = false, SpeedMultiplier = 6.0 };
+        SpeedConfig config = new() { LudicrousMode = LudicrousLevel.Off };
+        SpeedSnapshot chain = activePlaySnapshot with { IsChainWaitPending = true };
 
-        Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot, config));
-        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(activePlaySnapshot, config));
+        Assert.False(SpeedPolicy.ShouldAccelerate(chain, config));
+        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(chain, config));
     }
 
     [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    [InlineData(-2.0)]
-    [InlineData(double.NaN)]
-    [InlineData(double.PositiveInfinity)]
-    [InlineData(double.NegativeInfinity)]
-    public void ShouldAccelerate_NonAcceleratingOrNonFiniteMultiplier_ReturnsFalse(double multiplier)
+    [InlineData(LudicrousLevel.X1, 4.0, 4.0)]
+    [InlineData(LudicrousLevel.X2, 4.0, 4.0)]
+    [InlineData(LudicrousLevel.X4, 4.0, 4.0)]
+    [InlineData(LudicrousLevel.X4, 2.0, 4.0)]
+    [InlineData(LudicrousLevel.X1, 8.0, 8.0)]
+    [InlineData(LudicrousLevel.X1, 100.0, SpeedConfig.MAX_SPEED_MULTIPLIER)]
+    [InlineData(LudicrousLevel.X2, double.NaN, 2.0)]
+    public void ComputeTargetTimeScale_ChainWait_UsesFasterOfLevelAndChainSpeed(
+        LudicrousLevel level,
+        double chainSpeed,
+        double expected
+    )
     {
-        SpeedConfig config = new() { Enabled = true, SpeedMultiplier = multiplier };
+        SpeedConfig config = new() { LudicrousMode = level, ChainSpeed = chainSpeed };
+        SpeedSnapshot chain = activePlaySnapshot with { IsChainWaitPending = true };
 
-        Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot, config));
-        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(activePlaySnapshot, config));
+        Assert.Equal(expected, SpeedPolicy.ComputeTargetTimeScale(chain, config));
     }
 
     [Fact]
-    public void ComputeTargetTimeScale_UnclampedHighMultiplier_ClampsToMax()
+    public void ComputeTargetTimeScale_ChainWaitOutsideResolution_StaysAtNormalSpeed()
     {
-        SpeedConfig config = new() { Enabled = true, SpeedMultiplier = 100.0 };
+        SpeedSnapshot idleChain = activePlaySnapshot with
+        {
+            IsActionRunning = false, Phase = CombatPhase.PlayPhase, IsChainWaitPending = true,
+        };
 
-        Assert.True(SpeedPolicy.ShouldAccelerate(activePlaySnapshot, config));
-        Assert.Equal(SpeedConfig.MAX_SPEED_MULTIPLIER, SpeedPolicy.ComputeTargetTimeScale(activePlaySnapshot, config));
+        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(idleChain, SpeedConfig.Default));
     }
 
     [Fact]
@@ -109,9 +119,8 @@ public sealed class SpeedPolicyTests
     }
 
     [Fact]
-    public void ShouldAccelerate_NonFastModeOrOutOfCombat_ReturnsFalse()
+    public void ShouldAccelerate_OutOfCombat_ReturnsFalse()
     {
-        Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsFastMode = false }, SpeedConfig.Default));
         Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsInCombat = false }, SpeedConfig.Default));
     }
 

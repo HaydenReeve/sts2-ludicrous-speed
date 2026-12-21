@@ -21,28 +21,19 @@ public static class ModEntry
     private const string SETTINGS_FILE = "settings.json";
 
     /// <summary>
-    ///     Loads configuration, applies Harmony patches, and attaches frame-level speed gating.
+    ///     Loads configuration, applies Harmony patches, and attaches frame-level speed gating. The
+    ///     patches and gating stay attached when Ludicrous Mode is off, so the setting can change at
+    ///     runtime.
     /// </summary>
     public static void Initialize()
     {
         SpeedConfig config = LoadConfig();
 
-        if (!config.Enabled
-            || !double.IsFinite(config.SpeedMultiplier)
-            || config.SpeedMultiplier <= SpeedConfig.MIN_SPEED_MULTIPLIER)
-        {
-            Log.Info(
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"[LudicrousSpeed] Disabled by configuration (enabled={config.Enabled}, speedMultiplier={config.SpeedMultiplier:0.##})."
-                )
-            );
-            return;
-        }
-
         Harmony harmony = new(HARMONY_ID);
         harmony.PatchAll(typeof(ModEntry).Assembly);
-        Log.Info("[LudicrousSpeed] Initialized Harmony patch for NHitStop.DoHitStop.");
+        Log.Info(
+            "[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait."
+        );
         SpeedRuntime.Attach(config);
     }
 
@@ -58,7 +49,7 @@ public static class ModEntry
                 Log.Info(
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"[LudicrousSpeed] Wrote default {SETTINGS_FILE} (speedMultiplier={SpeedConfig.Default.SpeedMultiplier:0.##})."
+                        $"[LudicrousSpeed] Wrote default {SETTINGS_FILE} (ludicrousMode={SpeedConfig.Default.LudicrousMode}, chainSpeed={SpeedConfig.Default.ChainSpeed:0.##})."
                     )
                 );
                 return SpeedConfig.Default;
@@ -74,7 +65,7 @@ public static class ModEntry
                 Log.Info(
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"[LudicrousSpeed] Loaded {SETTINGS_FILE} (enabled={config.Enabled}, speedMultiplier={config.SpeedMultiplier:0.##})."
+                        $"[LudicrousSpeed] Loaded {SETTINGS_FILE} (ludicrousMode={config.LudicrousMode}, chainSpeed={config.ChainSpeed:0.##})."
                     )
                 );
             }
