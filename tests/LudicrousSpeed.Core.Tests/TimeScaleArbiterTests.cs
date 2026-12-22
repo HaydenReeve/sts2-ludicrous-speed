@@ -16,17 +16,20 @@ public sealed class TimeScaleArbiterTests
         false,
         false,
         false,
-        false
+        false,
+        true
     );
 
     private static readonly SpeedSnapshot idleSnapshot = activeSnapshot with { IsActionRunning = false };
+
+    private static readonly SpeedConfig fourTimes = new() { LudicrousMode = LudicrousLevel.X4 };
 
     [Fact]
     public void Step_WhenNeverOwnedAndInactive_DoesNotWriteEngineTimeScale()
     {
         TimeScaleArbiter arbiter = new();
 
-        TimeScaleDecision decision = arbiter.Step(idleSnapshot, SpeedConfig.Default);
+        TimeScaleDecision decision = arbiter.Step(idleSnapshot, fourTimes);
 
         Assert.False(decision.ShouldWrite);
         Assert.False(arbiter.OwnsTimeScale);
@@ -37,11 +40,11 @@ public sealed class TimeScaleArbiterTests
     {
         TimeScaleArbiter arbiter = new();
 
-        TimeScaleDecision first = arbiter.Step(activeSnapshot, SpeedConfig.Default);
-        TimeScaleDecision steady = arbiter.Step(activeSnapshot, SpeedConfig.Default);
+        TimeScaleDecision first = arbiter.Step(activeSnapshot, fourTimes);
+        TimeScaleDecision steady = arbiter.Step(activeSnapshot, fourTimes);
         bool ownsWhileActive = arbiter.OwnsTimeScale;
-        TimeScaleDecision restore = arbiter.Step(idleSnapshot, SpeedConfig.Default);
-        TimeScaleDecision afterRestore = arbiter.Step(idleSnapshot, SpeedConfig.Default);
+        TimeScaleDecision restore = arbiter.Step(idleSnapshot, fourTimes);
+        TimeScaleDecision afterRestore = arbiter.Step(idleSnapshot, fourTimes);
 
         Assert.True(first.ShouldWrite);
         Assert.True(first.IsAccelerating);
@@ -59,27 +62,26 @@ public sealed class TimeScaleArbiterTests
     }
 
     [Fact]
-    public void Step_ChainWaitStartsWhileActive_ReappliesChainSpeed()
+    public void Step_ChainWaitStartsWhileActive_ReappliesFasterSpeed()
     {
         TimeScaleArbiter arbiter = new();
-        _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
+        _ = arbiter.Step(activeSnapshot, fourTimes);
 
-        SpeedConfig faster = SpeedConfig.Default with { ChainSpeed = 6.0 };
-        TimeScaleDecision updated = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, faster);
+        TimeScaleDecision updated = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, fourTimes);
 
         Assert.True(updated.ShouldWrite);
         Assert.True(updated.IsAccelerating);
-        Assert.Equal(6.0, updated.TimeScale);
-        Assert.Equal(6.0, arbiter.LastAppliedTimeScale);
+        Assert.Equal(8.0, updated.TimeScale);
+        Assert.Equal(8.0, arbiter.LastAppliedTimeScale);
     }
 
     [Fact]
     public void Step_LevelDroppedToOneWhileActive_RestoresAndReleasesOwnership()
     {
         TimeScaleArbiter arbiter = new();
-        _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
+        _ = arbiter.Step(activeSnapshot, fourTimes);
 
-        SpeedConfig unity = SpeedConfig.Default with { LudicrousMode = LudicrousLevel.X1 };
+        SpeedConfig unity = fourTimes with { LudicrousMode = LudicrousLevel.X1 };
         TimeScaleDecision updated = arbiter.Step(activeSnapshot, unity);
 
         Assert.True(updated.ShouldWrite);
@@ -89,39 +91,13 @@ public sealed class TimeScaleArbiterTests
     }
 
     [Fact]
-    public void Step_ChainSpeedDeltaWithinEpsilon_ReturnsNoChange()
-    {
-        TimeScaleArbiter arbiter = new();
-        _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
-
-        SpeedConfig tiny = SpeedConfig.Default with { ChainSpeed = 4.00005 };
-        TimeScaleDecision decision = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, tiny);
-
-        Assert.False(decision.ShouldWrite);
-        Assert.True(arbiter.OwnsTimeScale);
-    }
-
-    [Fact]
-    public void Step_NonFiniteChainSpeed_NeverClaimsOwnershipOrPoisonsState()
-    {
-        TimeScaleArbiter arbiter = new();
-        SpeedConfig invalid = new() { LudicrousMode = LudicrousLevel.X1, ChainSpeed = double.NaN };
-
-        TimeScaleDecision decision = arbiter.Step(activeSnapshot with { IsChainWaitPending = true }, invalid);
-
-        Assert.False(decision.ShouldWrite);
-        Assert.False(arbiter.OwnsTimeScale);
-        Assert.Equal(1.0, arbiter.LastAppliedTimeScale);
-    }
-
-    [Fact]
     public void Step_ActionEndsIntoBusyPhase_StaysAcceleratedWithoutFlicker()
     {
         TimeScaleArbiter arbiter = new();
-        _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
+        _ = arbiter.Step(activeSnapshot, fourTimes);
 
         SpeedSnapshot endTurn = activeSnapshot with { IsActionRunning = false, Phase = CombatPhase.EndTurnPhaseOne };
-        TimeScaleDecision decision = arbiter.Step(endTurn, SpeedConfig.Default);
+        TimeScaleDecision decision = arbiter.Step(endTurn, fourTimes);
 
         Assert.False(decision.ShouldWrite);
         Assert.True(arbiter.OwnsTimeScale);
@@ -131,7 +107,7 @@ public sealed class TimeScaleArbiterTests
     public void Reset_WhenOwned_RestoresNormalTimeScaleOnce()
     {
         TimeScaleArbiter arbiter = new();
-        _ = arbiter.Step(activeSnapshot, SpeedConfig.Default);
+        _ = arbiter.Step(activeSnapshot, fourTimes);
 
         TimeScaleDecision reset = arbiter.Reset();
         TimeScaleDecision second = arbiter.Reset();

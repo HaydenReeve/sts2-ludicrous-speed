@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 using LudicrousSpeed.Core;
 
@@ -33,10 +32,7 @@ internal static class SettingsStore
             {
                 storage.WriteText(SETTINGS_FILE, SpeedConfig.Default.ToJson());
                 Log.Info(
-                    string.Create(
-                        CultureInfo.InvariantCulture,
-                        $"[LudicrousSpeed] Wrote default {SETTINGS_FILE} (ludicrousMode={SpeedConfig.Default.LudicrousMode}, chainSpeed={SpeedConfig.Default.ChainSpeed:0.##})."
-                    )
+                    $"[LudicrousSpeed] Wrote default {SETTINGS_FILE} (ludicrousMode={SpeedConfig.Default.LudicrousMode})."
                 );
                 return SpeedConfig.Default;
             }
@@ -47,14 +43,7 @@ internal static class SettingsStore
             if (error is not null)
                 Log.Warn($"[LudicrousSpeed] {SETTINGS_FILE} invalid ({error}); using defaults without overwriting.");
             else
-            {
-                Log.Info(
-                    string.Create(
-                        CultureInfo.InvariantCulture,
-                        $"[LudicrousSpeed] Loaded {SETTINGS_FILE} (ludicrousMode={config.LudicrousMode}, chainSpeed={config.ChainSpeed:0.##})."
-                    )
-                );
-            }
+                Log.Info($"[LudicrousSpeed] Loaded {SETTINGS_FILE} (ludicrousMode={config.LudicrousMode}).");
 
             return config;
         }
