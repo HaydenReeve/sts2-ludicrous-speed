@@ -57,6 +57,11 @@ internal static class LudicrousModeRow
             Node shakeRow = content.GetNode("Screenshake");
             Node divider = content.GetNode("CombatSpeedDivider");
 
+            // Changing the language replaces the game's tables, so add the text each time a settings screen opens.
+            LocManager locale = LocManager.Instance;
+            locale.GetTable(TEXT_TABLE).MergeWith(SettingsText.Load(locale.Language));
+            string[] options = [.. levels.Select(Label)];
+
             Control row = StripScript<Control>(shakeRow.Duplicate());
             row.Name = ROW_NAME;
 
@@ -69,11 +74,7 @@ internal static class LudicrousModeRow
                 return;
             }
 
-            // Changing the language replaces the game's tables, so add the text each time a screen opens.
-            LocManager locale = LocManager.Instance;
-            locale.GetTable(TEXT_TABLE).MergeWith(SettingsText.Load(locale.Language));
-
-            optionsRef(paginator).AddRange(levels.Select(Label));
+            optionsRef(paginator).AddRange(options);
 
             Node rowDivider = divider.Duplicate();
             rowDivider.Name = DIVIDER_NAME;

@@ -48,7 +48,7 @@ Run the unit tests with `dotnet test`.
 
 ## Settings
 
-Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once. Its name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations, and corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
+Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once. The selector's name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations. Corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
 
 | Level | Behaviour |
 | --- | --- |
