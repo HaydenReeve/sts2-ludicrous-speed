@@ -10,6 +10,16 @@ Vanilla Fast Mode shortens only the waits written to respect it. Triggered effec
 
 ![Frame-by-frame speed gating flow from live game state to 4x combat resolution or 1x idle play.](assets/readme/speed-gating.svg)
 
+## See the difference
+
+Each clip plays the same 9-energy Whirlwind on the same turn at each setting. The elite in the first clip adds a Dazed card to your draw pile on every hit, and Fast Mode waits at full length for each one. At 1×, those waits run at Fast Mode's speed.
+
+![Whirlwind against the elite at each setting: Fast Mode only takes 6.3 seconds, 1× takes 4.0, 2× takes 2.1, and 4× takes 1.1.](assets/readme/whirlwind-bee-elite.webp)
+
+The enemy in the second clip adds nothing when you hit it, so 1× takes the same time as Fast Mode.
+
+![Whirlwind against a regular enemy: Fast Mode only and 1× both take 1.7 seconds.](assets/readme/whirlwind-regular-enemy.webp)
+
 ## Requirements
 
 - Slay the Spire 2, installed for Windows, with mods turned on in the game
@@ -140,4 +150,4 @@ Use `-FirstUpload` once to create the private Workshop item and write its ID to 
 
 The mod uses the `GPL-3.0` licence. See [LICENSE](LICENSE).
 
-Ludicrous Speed is an unofficial fan mod. Mega Crit doesn't endorse or support it. Mega Crit owns the game art in `assets/readme/hero.webp` and in the images under `assets/workshop/`. The `GPL-3.0` licence doesn't cover that art.
+Ludicrous Speed is an unofficial fan mod. Mega Crit doesn't endorse or support it. Mega Crit owns the game art in the `.webp` images under `assets/readme/` and in the images under `assets/workshop/`. The `GPL-3.0` licence doesn't cover that art.
