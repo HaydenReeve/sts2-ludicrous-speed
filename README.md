@@ -111,10 +111,22 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 - `.config/` holds the local .NET tool manifest.
 - `.githooks/` holds the leak guard's git hooks.
 - `.github/workflows/` holds the test, lint, and release workflows.
+- `.github/scripts/` holds the script that writes the lint comment.
 - `scripts/` holds the Steam Workshop upload script.
 - `artifacts/` receives build output and stays out of git.
 
 Slay the Spire 2 loads the mod from its own `mods/` folder. The game doesn't require any file at a fixed path in this repository.
+
+## Linting
+
+The lint workflow runs these checks on every pull request and posts the result as a comment. Any finding fails the check. To run them locally, install the .NET 9 SDK for the build and the .NET 10 SDK for the JetBrains tools.
+
+1. `dotnet tool restore`
+2. `dotnet build -warnaserror` must succeed.
+3. `dotnet jb inspectcode LudicrousSpeed.sln --no-build --severity=WARNING --output=artifacts/inspection.sarif --disable-settings-layers="GlobalAll;GlobalPerProduct"` must write a report with no results.
+4. `dotnet jb cleanupcode LudicrousSpeed.sln --no-build --profile="Custom: Full Cleanup" --disable-settings-layers="GlobalAll;GlobalPerProduct"` must change no files. Commit your own changes first.
+
+`.editorconfig` and `LudicrousSpeed.sln.DotSettings` define the rules.
 
 ## Contributing
 
