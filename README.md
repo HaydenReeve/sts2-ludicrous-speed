@@ -48,7 +48,7 @@ Run the unit tests with `dotnet test`.
 
 ## Settings
 
-Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once.
+Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once. Its name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations, and corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
 
 | Level | Behaviour |
 | --- | --- |
@@ -88,7 +88,7 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 | `[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait.` | The mod loaded and applied its patches. |
 | `[LudicrousSpeed] Attached ProcessFrame speed controller.` | The per-frame speed controller attached to Godot's scene tree. |
 | `[LudicrousSpeed] Added the Ludicrous Mode row to the settings screen.` | The mod added the Ludicrous Mode selector to the settings screen. |
-| `[LudicrousSpeed] Ludicrous Mode set to 2×.` | You changed the level in the settings screen. |
+| `[LudicrousSpeed] Ludicrous Mode set to X2.` | You changed the level in the settings screen. |
 | `[LudicrousSpeed] Tracked a chain wait during combat.` | The mod tracked its first wait that Fast Mode ignores during combat. |
 | `[LudicrousSpeed] Activated 4x during combat resolution.` | The controller first raised `Engine.TimeScale`, and the value is the multiplier it applied. At 1× this happens only during a chain wait in Fast Mode. |
 | `[LudicrousSpeed] Skipped NHitStop.DoHitStop while accelerated.` | The mod skipped hitstop on a heavy hit. |
@@ -108,7 +108,6 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 - Vanilla `Instant` mode already skips the waits that Ludicrous Mode speeds up, so Ludicrous Mode adds only its combat multiplier and its hitstop skip there.
 - Out-of-combat transitions, events, and map travel stay at `1.0` speed.
 - A heavy hit can start `NHitStop` while acceleration is off and combat can accelerate on the next frame. In that case, the hitstop finishes on its own timer before the next active transition restores the multiplier.
-- The selector's labels are English in every game language, and it has no hover tip.
 - **Reset Gameplay** in the settings screen leaves Ludicrous Mode unchanged.
 
 ## Layout
