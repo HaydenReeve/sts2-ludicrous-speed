@@ -75,5 +75,5 @@
   </g>
 
   <!-- Footer -->
-  <text x="56" y="408" fill="#9AA6B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">affects_gameplay: false · levels Off, 1x, 2x, 4x (default 4x) · chainSpeed 4.0 · zero required dependencies</text>
+  <text x="56" y="408" fill="#9AA6B2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">affects_gameplay: false · levels Off, 1x, 2x, 4x (default 1x) · chainSpeed 4.0 · zero required dependencies</text>
 </svg>
