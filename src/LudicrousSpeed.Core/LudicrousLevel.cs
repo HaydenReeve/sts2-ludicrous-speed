@@ -1,8 +1,8 @@
 namespace LudicrousSpeed.Core;
 
 /// <summary>
-///     The Ludicrous Mode setting. Each accelerating value is the engine time-scale multiplier it
-///     applies while combat resolves.
+///     The Ludicrous Mode setting. Each value above <see cref="Off"/> multiplies the game's own speed
+///     while combat resolves.
 /// </summary>
 public enum LudicrousLevel
 {
@@ -12,18 +12,19 @@ public enum LudicrousLevel
     Off = 0,
 
     /// <summary>
-    ///     Waits that vanilla Fast Mode ignores run at the chain speed, hitstop is skipped, and all else
-    ///     runs at vanilla speed.
+    ///     Combat runs at the game's own speed. In Fast Mode, the waits it ignores also run at Fast Mode's
+    ///     speed, and the mod skips hitstop.
     /// </summary>
     X1 = 1,
 
     /// <summary>
-    ///     As <see cref="X1"/>, with combat resolution at twice speed.
+    ///     Everything in combat runs at twice the speed of <see cref="X1"/>, and the mod skips hitstop.
     /// </summary>
     X2 = 2,
 
     /// <summary>
-    ///     As <see cref="X1"/>, with combat resolution at four times speed.
+    ///     Everything in combat runs at four times the speed of <see cref="X1"/>, and the mod skips
+    ///     hitstop.
     /// </summary>
     X4 = 4,
 }

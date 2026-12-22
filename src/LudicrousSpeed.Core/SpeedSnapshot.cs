@@ -29,7 +29,10 @@ namespace LudicrousSpeed.Core;
 ///     Whether the player hand is in a card-selection prompt.
 /// </param>
 /// <param name="IsChainWaitPending">
-///     Whether a wait that vanilla Fast Mode ignores (a plain <c>Cmd.Wait</c>) is running.
+///     Whether a wait that vanilla Fast Mode ignores (a plain <c>Cmd.Wait</c>) is holding up combat.
+/// </param>
+/// <param name="IsFastMode">
+///     Whether the game's Fast Mode setting is Fast or Instant.
 /// </param>
 public readonly record struct SpeedSnapshot
 (
@@ -44,5 +47,6 @@ public readonly record struct SpeedSnapshot
     bool HasCapstoneOpen,
     bool IsMapOpen,
     bool IsInHandCardSelection,
-    bool IsChainWaitPending
+    bool IsChainWaitPending,
+    bool IsFastMode
 );

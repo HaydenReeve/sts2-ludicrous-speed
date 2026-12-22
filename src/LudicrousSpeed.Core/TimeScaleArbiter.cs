@@ -32,7 +32,7 @@ public sealed class TimeScaleArbiter
     {
         double target = SpeedPolicy.ComputeTargetTimeScale(snapshot, config);
 
-        if (target <= SpeedConfig.MIN_SPEED_MULTIPLIER)
+        if (target <= 1.0)
             return Reset();
 
         if (!OwnsTimeScale || Math.Abs(LastAppliedTimeScale - target) > EPSILON)
