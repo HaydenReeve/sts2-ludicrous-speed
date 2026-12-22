@@ -6,7 +6,7 @@
 
 Speed up Slay the Spire 2 combat actions and triggered effect chains from a Ludicrous Mode setting below Fast Mode.
 
-Vanilla Fast Mode shortens only the waits written to respect it. Triggered effects that add status cards to your deck or chain automatic plays still wait on full-length timers. Ludicrous Speed raises Godot's `Engine.TimeScale` while combat actions and non-play phases resolve, with an extra boost during those full-length waits. It restores `1.0` while you think, pick cards, or wait for co-op teammates.
+Vanilla Fast Mode shortens only the waits written to respect it. Triggered effects, such as an enemy adding status cards to your deck, still wait on full-length timers. Ludicrous Speed runs those waits at Fast Mode's speed too, and it can run everything in combat at two or four times that speed. The mod raises Godot's `Engine.TimeScale` to do this, and restores `1.0` while you think, pick cards, or wait for co-op teammates.
 
 ![Frame-by-frame speed gating flow from live game state to 4x combat resolution or 1x idle play.](assets/readme/speed-gating.svg)
 
@@ -38,28 +38,28 @@ Run the unit tests with `dotnet test`.
 
 ## Settings
 
-Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once and works with or without Fast Mode.
+Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once.
 
 | Level | Behaviour |
 | --- | --- |
-| Off | Leaves the game at vanilla speed. |
-| 1× | Runs waits that vanilla Fast Mode ignores at the chain speed, and skips hitstop (the brief impact pause on heavy hits). Everything else runs at vanilla speed. This is the default. |
-| 2× | As 1×, and runs combat resolution at twice speed. |
-| 4× | As 1×, and runs combat resolution at four times speed. |
+| Off | Leaves the game as it ships. |
+| 1× (default) | True Fast Mode. The moments where Fast Mode still slows down now run at Fast Mode's speed. |
+| 2× | Everything in combat runs at twice the speed of 1×. |
+| 4× | Everything in combat runs at four times the speed of 1×. |
+
+Ludicrous Mode also skips hitstop, the brief impact pause on heavy hits. With Fast Mode off, 1× doesn't change anything, and 2× and 4× multiply the game's normal speed.
 
 The mod stores the setting in `settings.json` in Slay the Spire 2's per-mod storage folder (`user://<platform>/<user-id>/mod_data/ludicrousspeed-25982e0e46f2a24d/data/settings.json`).
 
 ```json
 {
-  "ludicrousMode": 1,
-  "chainSpeed": 4
+  "ludicrousMode": 1
 }
 ```
 
 | Key | Type | Default | Behaviour |
 | --- | --- | --- | --- |
 | `ludicrousMode` | `number` | `1` | Sets the level: `0` for Off, or `1`, `2`, or `4`. The mod snaps any other number to the nearest level. |
-| `chainSpeed` | `number` | `4.0` | Sets the `Engine.TimeScale` multiplier while a wait that Fast Mode ignores is running. The mod clamps it between `1.0` and `8.0`, and uses the level's multiplier when that is faster. Set it by editing the file. |
 
 The mod reads the v0.1.0 keys when `ludicrousMode` is absent. `"enabled": false` or a `speedMultiplier` of `1` or less becomes Off, because v0.1.0 left the game at vanilla speed for both. A larger `speedMultiplier` snaps to the nearest level. The next change in the settings screen writes the current keys.
 
@@ -73,25 +73,25 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 
 | Log line | Meaning |
 | --- | --- |
-| `[LudicrousSpeed] Wrote default settings.json (ludicrousMode=X1, chainSpeed=4).` | First run created default settings in mod storage. |
-| `[LudicrousSpeed] Loaded settings.json (ludicrousMode=..., chainSpeed=...).` | Settings loaded from mod storage. |
+| `[LudicrousSpeed] Wrote default settings.json (ludicrousMode=X1).` | First run created default settings in mod storage. |
+| `[LudicrousSpeed] Loaded settings.json (ludicrousMode=...).` | Settings loaded from mod storage. |
 | `[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait.` | The mod loaded and applied its patches. |
 | `[LudicrousSpeed] Attached ProcessFrame speed controller.` | The per-frame speed controller attached to Godot's scene tree. |
 | `[LudicrousSpeed] Added the Ludicrous Mode row to the settings screen.` | The mod added the Ludicrous Mode selector to the settings screen. |
 | `[LudicrousSpeed] Ludicrous Mode set to 2×.` | You changed the level in the settings screen. |
 | `[LudicrousSpeed] Tracked a chain wait during combat.` | The mod tracked its first wait that Fast Mode ignores during combat. |
-| `[LudicrousSpeed] Activated 4x during combat resolution.` | The controller first raised `Engine.TimeScale`, and the value is the multiplier it applied. At 1× this happens only during a chain wait. |
+| `[LudicrousSpeed] Activated 4x during combat resolution.` | The controller first raised `Engine.TimeScale`, and the value is the multiplier it applied. At 1× this happens only during a chain wait in Fast Mode. |
 | `[LudicrousSpeed] Skipped NHitStop.DoHitStop while accelerated.` | The mod skipped hitstop on a heavy hit. |
 
 ## How it works
 
 The mod declares `affects_gameplay: false`. It doesn't depend on external mods. It leaves simulation rules and network sync untouched.
 
-1. **Snapshot live state.** Every frame on `SceneTree.ProcessFrame`, `SpeedRuntime` reads combat status, whether a chain wait is running, the action executor, the synchronised combat phase, and UI gates (`NOverlayStack`, `NModalContainer`, `NCapstoneContainer`, `NMapScreen`, and the combat hand selection state).
+1. **Snapshot live state.** Every frame on `SceneTree.ProcessFrame`, `SpeedRuntime` reads combat status, the Fast Mode setting, whether a chain wait is running, the action executor, the synchronised combat phase, and UI gates (`NOverlayStack`, `NModalContainer`, `NCapstoneContainer`, `NMapScreen`, and the combat hand selection state).
 2. **Apply the gating policy.** `SpeedPolicy` activates only when Ludicrous Mode isn't Off. Combat must be active, not ending, and unpaused, with the action executor unpaused. Acceleration stops while an overlay, card-selection prompt, modal, capstone (such as deck view or settings), or map screen is open. Either the action executor runs or the combat phase matches the busy whitelist (`PreCombatSetup`, `PreEndTurnPhaseOne`, `EndTurnPhaseOne`, `EndTurnPhaseOneFlush`, `NotPlayPhase`).
-3. **Track chain waits.** A Harmony postfix on `Cmd.Wait` counts each running wait until its task completes. A prefix on `Cmd.CustomScaledWait`, the wait that Fast Mode shortens, marks its own call to `Cmd.Wait` so the count leaves it out.
-4. **Manage `Engine.TimeScale`.** The target is the level's multiplier, raised to `chainSpeed` while a chain wait runs. `TimeScaleArbiter` decides when `SpeedRuntime` writes `Engine.TimeScale`. It applies the clamped target when the target rises above `1.0` or changes beyond a tiny tolerance. It restores `1.0` on leaving acceleration or exiting the scene tree. It skips writes when it doesn't own `Engine.TimeScale`.
-5. **Skip hitstop while accelerated.** A Harmony prefix skips `NHitStop.DoHitStop` only when the live policy reports acceleration, at every level above Off. Skipping it avoids wall-clock pauses and `Engine.TimeScale` resets during fast chains.
+3. **Track chain waits.** A Harmony postfix on `Cmd.Wait` counts each running wait until its task completes. A prefix on `Cmd.CustomScaledWait`, the wait that Fast Mode shortens, marks its own call to `Cmd.Wait` so the count leaves it out. The count also leaves out waits that only time a visual, such as exhaust smoke or a relic's glow, because combat continues without them. It leaves out the pauses between end-of-turn cards too, because Fast Mode already shortens those.
+4. **Manage `Engine.TimeScale`.** The target is the level's multiplier, doubled while a chain wait runs in Fast Mode. The game doesn't give those waits a Fast Mode timing. The mod doubles them to match the median ratio between the Normal Mode and Fast Mode timings that the game passes to `Cmd.CustomScaledWait` (v0.115.0). `TimeScaleArbiter` decides when `SpeedRuntime` writes `Engine.TimeScale`. It applies the target when the target rises above `1.0` or changes beyond a tiny tolerance. It restores `1.0` on leaving acceleration or exiting the scene tree. It skips writes when it doesn't own `Engine.TimeScale`.
+5. **Skip hitstop.** A Harmony prefix skips `NHitStop.DoHitStop` only while Ludicrous Mode applies. At 1× with Fast Mode off, hitstop stays. Skipping it avoids wall-clock pauses and `Engine.TimeScale` resets during fast chains.
 
 ## Limits
 
