@@ -1,7 +1,7 @@
 # Ludicrous Speed
 
 <p align="center">
-  <img src="assets/readme/hero.webp" width="100%" alt="The Ironclad slashing through a plaid vortex with Whirlwind and Dazed cards beside 4x combat and 1x idle badges.">
+  <img src="assets/readme/hero.webp" width="100%" alt="The Ironclad slashing through a plaid vortex with Whirlwind and Dazed cards beside badges for 1x to 4x combat and normal speed while thinking.">
 </p>
 
 Speed up Slay the Spire 2 combat actions and triggered effect chains from a Ludicrous Mode setting below Fast Mode.
@@ -143,7 +143,7 @@ The repository's leak guard blocks commits and pushes that contain personal or m
 
 ## Releasing
 
-1. Set `version` in `src/LudicrousSpeed/LudicrousSpeed.json` to the release version in a pull request, and squash-merge it.
+1. Open a pull request that sets `version` in `src/LudicrousSpeed/LudicrousSpeed.json` to the release version. In the same pull request, write that version's Steam change note in the `changeNote` field of `assets/workshop/workshop.json`, and include `vX.Y.Z` in the note. Squash-merge the pull request.
 2. Tag that commit `vX.Y.Z`.
 3. Push the tag.
 4. Wait for the release workflow to finish creating the draft GitHub release.
