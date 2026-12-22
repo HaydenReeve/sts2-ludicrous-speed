@@ -9,7 +9,7 @@ public sealed class SpeedConfigTests
     {
         SpeedConfig config = SpeedConfig.Default;
 
-        Assert.Equal(LudicrousLevel.X4, config.LudicrousMode);
+        Assert.Equal(LudicrousLevel.X1, config.LudicrousMode);
         Assert.Equal(SpeedConfig.DEFAULT_CHAIN_SPEED, config.ChainSpeed);
     }
 
@@ -33,7 +33,7 @@ public sealed class SpeedConfigTests
     {
         string json = SpeedConfig.Default.ToJson();
 
-        Assert.Contains("\"ludicrousMode\": 4", json);
+        Assert.Contains("\"ludicrousMode\": 1", json);
         Assert.Contains("\"chainSpeed\": 4", json);
         Assert.DoesNotContain("enabled", json);
         Assert.DoesNotContain("speedMultiplier", json);
@@ -104,7 +104,7 @@ public sealed class SpeedConfigTests
     [InlineData("""{"enabled":true,"speedMultiplier":2}""", LudicrousLevel.X2)]
     [InlineData("""{"enabled":true,"speedMultiplier":3}""", LudicrousLevel.X4)]
     [InlineData("""{"enabled":true,"speedMultiplier":8}""", LudicrousLevel.X4)]
-    [InlineData("""{"enabled":true}""", LudicrousLevel.X4)]
+    [InlineData("""{"enabled":true}""", LudicrousLevel.X1)]
     [InlineData("""{"speedMultiplier":2}""", LudicrousLevel.X2)]
     public void Parse_LegacyKeys_MapToLudicrousMode(string json, LudicrousLevel expected)
     {

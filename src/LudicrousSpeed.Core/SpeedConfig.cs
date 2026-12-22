@@ -31,7 +31,7 @@ public sealed record SpeedConfig
     /// <summary>
     ///     The Ludicrous Mode setting, stored as <c>ludicrousMode</c>.
     /// </summary>
-    public LudicrousLevel LudicrousMode { get; init; } = LudicrousLevel.X4;
+    public LudicrousLevel LudicrousMode { get; init; } = LudicrousLevel.X1;
 
     /// <summary>
     ///     The time-scale multiplier while a wait that vanilla Fast Mode ignores is running, stored as

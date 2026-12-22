@@ -43,22 +43,22 @@ Open **Settings**, then **General**. The **Ludicrous Mode** selector appears bel
 | Level | Behaviour |
 | --- | --- |
 | Off | Leaves the game at vanilla speed. |
-| 1× | Runs waits that vanilla Fast Mode ignores at the chain speed, and skips hitstop (the brief impact pause on heavy hits). Everything else runs at vanilla speed. |
+| 1× | Runs waits that vanilla Fast Mode ignores at the chain speed, and skips hitstop (the brief impact pause on heavy hits). Everything else runs at vanilla speed. This is the default. |
 | 2× | As 1×, and runs combat resolution at twice speed. |
-| 4× | As 1×, and runs combat resolution at four times speed. This is the default. |
+| 4× | As 1×, and runs combat resolution at four times speed. |
 
 The mod stores the setting in `settings.json` in Slay the Spire 2's per-mod storage folder (`user://<platform>/<user-id>/mod_data/ludicrousspeed-25982e0e46f2a24d/data/settings.json`).
 
 ```json
 {
-  "ludicrousMode": 4,
+  "ludicrousMode": 1,
   "chainSpeed": 4
 }
 ```
 
 | Key | Type | Default | Behaviour |
 | --- | --- | --- | --- |
-| `ludicrousMode` | `number` | `4` | Sets the level: `0` for Off, or `1`, `2`, or `4`. The mod snaps any other number to the nearest level. |
+| `ludicrousMode` | `number` | `1` | Sets the level: `0` for Off, or `1`, `2`, or `4`. The mod snaps any other number to the nearest level. |
 | `chainSpeed` | `number` | `4.0` | Sets the `Engine.TimeScale` multiplier while a wait that Fast Mode ignores is running. The mod clamps it between `1.0` and `8.0`, and uses the level's multiplier when that is faster. Set it by editing the file. |
 
 The mod reads the v0.1.0 keys when `ludicrousMode` is absent. `"enabled": false` or a `speedMultiplier` of `1` or less becomes Off, because v0.1.0 left the game at vanilla speed for both. A larger `speedMultiplier` snaps to the nearest level. The next change in the settings screen writes the current keys.
@@ -73,7 +73,7 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 
 | Log line | Meaning |
 | --- | --- |
-| `[LudicrousSpeed] Wrote default settings.json (ludicrousMode=X4, chainSpeed=4).` | First run created default settings in mod storage. |
+| `[LudicrousSpeed] Wrote default settings.json (ludicrousMode=X1, chainSpeed=4).` | First run created default settings in mod storage. |
 | `[LudicrousSpeed] Loaded settings.json (ludicrousMode=..., chainSpeed=...).` | Settings loaded from mod storage. |
 | `[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait.` | The mod loaded and applied its patches. |
 | `[LudicrousSpeed] Attached ProcessFrame speed controller.` | The per-frame speed controller attached to Godot's scene tree. |
