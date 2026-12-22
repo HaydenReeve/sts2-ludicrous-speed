@@ -1,4 +1,3 @@
-using System;
 using System.Text.Json;
 
 namespace LudicrousSpeed.Core;
@@ -8,21 +7,6 @@ namespace LudicrousSpeed.Core;
 /// </summary>
 public sealed record SpeedConfig
 {
-    /// <summary>
-    ///     Default time-scale multiplier while a wait that vanilla Fast Mode ignores is running.
-    /// </summary>
-    public const double DEFAULT_CHAIN_SPEED = 4.0;
-
-    /// <summary>
-    ///     Minimum allowed engine time-scale multiplier.
-    /// </summary>
-    public const double MIN_SPEED_MULTIPLIER = 1.0;
-
-    /// <summary>
-    ///     Maximum allowed engine time-scale multiplier.
-    /// </summary>
-    public const double MAX_SPEED_MULTIPLIER = 8.0;
-
     private static readonly JsonSerializerOptions serializerOptions = new()
     {
         PropertyNameCaseInsensitive = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true,
@@ -32,12 +16,6 @@ public sealed record SpeedConfig
     ///     The Ludicrous Mode setting, stored as <c>ludicrousMode</c>.
     /// </summary>
     public LudicrousLevel LudicrousMode { get; init; } = LudicrousLevel.X1;
-
-    /// <summary>
-    ///     The time-scale multiplier while a wait that vanilla Fast Mode ignores is running, stored as
-    ///     <c>chainSpeed</c>.
-    /// </summary>
-    public double ChainSpeed { get; init; } = DEFAULT_CHAIN_SPEED;
 
     /// <summary>Default configuration instance.</summary>
     public static SpeedConfig Default { get; } = new();
@@ -52,7 +30,7 @@ public sealed record SpeedConfig
     ///     <see langword="null"/>.
     /// </param>
     /// <returns>
-    ///     The parsed and clamped configuration, or <see cref="Default"/> on failure.
+    ///     The parsed configuration, or <see cref="Default"/> on failure.
     /// </returns>
     public static SpeedConfig Parse(string? json, out string? error)
     {
@@ -80,14 +58,6 @@ public sealed record SpeedConfig
             return Default;
         }
 
-        double chainSpeed = raw.ChainSpeed ?? DEFAULT_CHAIN_SPEED;
-
-        if (!double.IsFinite(chainSpeed))
-        {
-            error = "chainSpeed must be a finite number.";
-            return Default;
-        }
-
         double? level = raw.LudicrousMode ?? LegacyLevel(raw);
 
         if (level is
@@ -105,7 +75,6 @@ public sealed record SpeedConfig
                 { } snapped
                 ? Snap(snapped)
                 : Default.LudicrousMode,
-            ChainSpeed = Math.Clamp(chainSpeed, MIN_SPEED_MULTIPLIER, MAX_SPEED_MULTIPLIER),
         };
     }
 
@@ -121,7 +90,7 @@ public sealed record SpeedConfig
     // In v0.1.0, a multiplier of 1.0 or less left the game at vanilla speed, so it maps to Off.
     private static double? LegacyLevel(RawSpeedConfig raw)
     {
-        if (raw.Enabled == false || raw.SpeedMultiplier <= MIN_SPEED_MULTIPLIER)
+        if (raw.Enabled == false || raw.SpeedMultiplier <= 1.0)
             return 0;
 
         return raw.SpeedMultiplier;
@@ -141,7 +110,6 @@ public sealed record SpeedConfig
     private sealed class RawSpeedConfig
     {
         public double? LudicrousMode { get; init; }
-        public double? ChainSpeed { get; init; }
         public bool? Enabled { get; init; }
         public double? SpeedMultiplier { get; init; }
     }

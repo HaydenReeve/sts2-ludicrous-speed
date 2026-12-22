@@ -1,5 +1,3 @@
-using System;
-
 namespace LudicrousSpeed.Core;
 
 /// <summary>
@@ -7,6 +5,12 @@ namespace LudicrousSpeed.Core;
 /// </summary>
 public static class SpeedPolicy
 {
+    /// <summary>
+    ///     How much faster Fast Mode runs a wait than Normal Mode. It is the median ratio between the two
+    ///     timings the game passes to <c>Cmd.CustomScaledWait</c>, measured in v0.115.0.
+    /// </summary>
+    public const double FAST_MODE_RATIO = 2.0;
+
     /// <summary>
     ///     Returns <see langword="true"/> only for whitelisted non-play combat phases.
     /// </summary>
@@ -53,19 +57,35 @@ public static class SpeedPolicy
     /// <param name="snapshot">Game state snapshot.</param>
     /// <param name="config">Active mod configuration.</param>
     /// <returns>
-    ///     <c>1.0</c> when Ludicrous Mode does not apply. Otherwise the Ludicrous Mode multiplier, raised
-    ///     to the chain speed while a chain wait is pending and clamped to the allowed range.
+    ///     <c>1.0</c> when Ludicrous Mode does not apply. Otherwise the Ludicrous Mode multiplier, times
+    ///     <see cref="FAST_MODE_RATIO"/> while a wait that Fast Mode ignores is pending in Fast Mode.
     /// </returns>
     public static double ComputeTargetTimeScale(SpeedSnapshot snapshot, SpeedConfig config)
     {
         if (!ShouldAccelerate(snapshot, config))
             return 1.0;
 
-        double target = (int)config.LudicrousMode;
+        double level = (int)config.LudicrousMode;
 
-        if (snapshot.IsChainWaitPending && double.IsFinite(config.ChainSpeed))
-            target = Math.Max(target, config.ChainSpeed);
+        return snapshot is
+        {
+            IsFastMode: true, IsChainWaitPending: true,
+        }
+            ? level * FAST_MODE_RATIO
+            : level;
+    }
 
-        return Math.Clamp(target, SpeedConfig.MIN_SPEED_MULTIPLIER, SpeedConfig.MAX_SPEED_MULTIPLIER);
+    /// <summary>
+    ///     Determines whether to skip hitstop. The game keeps it when Ludicrous Mode does not apply, and
+    ///     at 1× in Normal Mode.
+    /// </summary>
+    /// <param name="snapshot">Game state snapshot.</param>
+    /// <param name="config">Active mod configuration.</param>
+    /// <returns>
+    ///     <see langword="true"/> when hitstop should be skipped.
+    /// </returns>
+    public static bool ShouldSkipHitStop(SpeedSnapshot snapshot, SpeedConfig config)
+    {
+        return ShouldAccelerate(snapshot, config) && (snapshot.IsFastMode || config.LudicrousMode > LudicrousLevel.X1);
     }
 }

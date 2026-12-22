@@ -16,7 +16,8 @@ public sealed class SpeedPolicyTests
         false,
         false,
         false,
-        false
+        false,
+        true
     );
 
     [Theory]
@@ -42,23 +43,37 @@ public sealed class SpeedPolicyTests
     }
 
     [Theory]
-    [InlineData(LudicrousLevel.X1, 4.0, 4.0)]
-    [InlineData(LudicrousLevel.X2, 4.0, 4.0)]
-    [InlineData(LudicrousLevel.X4, 4.0, 4.0)]
-    [InlineData(LudicrousLevel.X4, 2.0, 4.0)]
-    [InlineData(LudicrousLevel.X1, 8.0, 8.0)]
-    [InlineData(LudicrousLevel.X1, 100.0, SpeedConfig.MAX_SPEED_MULTIPLIER)]
-    [InlineData(LudicrousLevel.X2, double.NaN, 2.0)]
-    public void ComputeTargetTimeScale_ChainWait_UsesFasterOfLevelAndChainSpeed(
+    [InlineData(LudicrousLevel.X1, true, 2.0)]
+    [InlineData(LudicrousLevel.X2, true, 4.0)]
+    [InlineData(LudicrousLevel.X4, true, 8.0)]
+    [InlineData(LudicrousLevel.X1, false, 1.0)]
+    [InlineData(LudicrousLevel.X2, false, 2.0)]
+    [InlineData(LudicrousLevel.X4, false, 4.0)]
+    public void ComputeTargetTimeScale_ChainWait_MultipliesTheSelectedModesSpeed(
         LudicrousLevel level,
-        double chainSpeed,
+        bool isFastMode,
         double expected
     )
     {
-        SpeedConfig config = new() { LudicrousMode = level, ChainSpeed = chainSpeed };
-        SpeedSnapshot chain = activePlaySnapshot with { IsChainWaitPending = true };
+        SpeedConfig config = new() { LudicrousMode = level };
+        SpeedSnapshot chain = activePlaySnapshot with { IsChainWaitPending = true, IsFastMode = isFastMode };
 
         Assert.Equal(expected, SpeedPolicy.ComputeTargetTimeScale(chain, config));
+    }
+
+    [Theory]
+    [InlineData(LudicrousLevel.Off, true, false)]
+    [InlineData(LudicrousLevel.X1, true, true)]
+    [InlineData(LudicrousLevel.X1, false, false)]
+    [InlineData(LudicrousLevel.X2, false, true)]
+    public void ShouldSkipHitStop_KeepsItOnlyWhereNothingChanges(LudicrousLevel level, bool isFastMode, bool expected)
+    {
+        SpeedConfig config = new() { LudicrousMode = level };
+
+        Assert.Equal(
+            expected,
+            SpeedPolicy.ShouldSkipHitStop(activePlaySnapshot with { IsFastMode = isFastMode }, config)
+        );
     }
 
     [Fact]

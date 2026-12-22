@@ -15,6 +15,8 @@ using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
 
 namespace LudicrousSpeed;
 
@@ -72,15 +74,15 @@ internal static class SpeedRuntime
 
         try
         {
-            bool accelerate = SpeedPolicy.ShouldAccelerate(ReadSnapshot(), ActiveConfig);
+            bool skip = SpeedPolicy.ShouldSkipHitStop(ReadSnapshot(), ActiveConfig);
 
-            if (accelerate && !loggedHitStopSkip)
+            if (skip && !loggedHitStopSkip)
             {
                 loggedHitStopSkip = true;
                 Log.Info("[LudicrousSpeed] Skipped NHitStop.DoHitStop while accelerated.");
             }
 
-            return accelerate;
+            return skip;
         }
         catch (Exception ex)
         {
@@ -199,7 +201,9 @@ internal static class SpeedRuntime
             hasCapstoneOpen,
             isMapOpen,
             isInHandCardSelection,
-            ChainWaits.IsPending
+            ChainWaits.IsPending,
+            SaveManager.Instance.IsPrefsLoaded
+            && SaveManager.Instance.PrefsSave.FastMode is FastModeType.Fast or FastModeType.Instant
         );
     }
 

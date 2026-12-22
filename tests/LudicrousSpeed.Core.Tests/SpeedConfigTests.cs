@@ -10,7 +10,6 @@ public sealed class SpeedConfigTests
         SpeedConfig config = SpeedConfig.Default;
 
         Assert.Equal(LudicrousLevel.X1, config.LudicrousMode);
-        Assert.Equal(SpeedConfig.DEFAULT_CHAIN_SPEED, config.ChainSpeed);
     }
 
     [Theory]
@@ -20,7 +19,7 @@ public sealed class SpeedConfigTests
     [InlineData(LudicrousLevel.X4)]
     public void Parse_ValidJson_RoundTrips(LudicrousLevel level)
     {
-        SpeedConfig expected = new() { LudicrousMode = level, ChainSpeed = 5.5 };
+        SpeedConfig expected = new() { LudicrousMode = level };
 
         SpeedConfig actual = SpeedConfig.Parse(expected.ToJson(), out string? error);
 
@@ -34,7 +33,6 @@ public sealed class SpeedConfigTests
         string json = SpeedConfig.Default.ToJson();
 
         Assert.Contains("\"ludicrousMode\": 1", json);
-        Assert.Contains("\"chainSpeed\": 4", json);
         Assert.DoesNotContain("enabled", json);
         Assert.DoesNotContain("speedMultiplier", json);
     }
@@ -42,18 +40,17 @@ public sealed class SpeedConfigTests
     [Fact]
     public void Parse_CaseInsensitiveKeys_ParsesValues()
     {
-        SpeedConfig actual = SpeedConfig.Parse("""{"LUDICROUSMODE":2,"ChainSpeed":3.25}""", out string? error);
+        SpeedConfig actual = SpeedConfig.Parse("""{"LUDICROUSMODE":2}""", out string? error);
 
         Assert.Null(error);
         Assert.Equal(LudicrousLevel.X2, actual.LudicrousMode);
-        Assert.Equal(3.25, actual.ChainSpeed);
     }
 
     [Fact]
     public void Parse_MissingOrNullFields_UsesDefaults()
     {
         SpeedConfig empty = SpeedConfig.Parse("{}", out string? emptyError);
-        SpeedConfig nulls = SpeedConfig.Parse("""{"ludicrousMode":null,"chainSpeed":null}""", out string? nullsError);
+        SpeedConfig nulls = SpeedConfig.Parse("""{"ludicrousMode":null}""", out string? nullsError);
 
         Assert.Null(emptyError);
         Assert.Equal(SpeedConfig.Default, empty);
@@ -82,20 +79,6 @@ public sealed class SpeedConfigTests
     }
 
     [Theory]
-    [InlineData("""{"chainSpeed":0.25}""", SpeedConfig.MIN_SPEED_MULTIPLIER)]
-    [InlineData("""{"chainSpeed":-4.0}""", SpeedConfig.MIN_SPEED_MULTIPLIER)]
-    [InlineData("""{"chainSpeed":1.0}""", SpeedConfig.MIN_SPEED_MULTIPLIER)]
-    [InlineData("""{"chainSpeed":8.0}""", SpeedConfig.MAX_SPEED_MULTIPLIER)]
-    [InlineData("""{"chainSpeed":100.0}""", SpeedConfig.MAX_SPEED_MULTIPLIER)]
-    public void Parse_ChainSpeed_ClampsToBounds(string json, double expected)
-    {
-        SpeedConfig actual = SpeedConfig.Parse(json, out string? error);
-
-        Assert.Null(error);
-        Assert.Equal(expected, actual.ChainSpeed);
-    }
-
-    [Theory]
     [InlineData("""{"enabled":false,"speedMultiplier":4}""", LudicrousLevel.Off)]
     [InlineData("""{"enabled":false}""", LudicrousLevel.Off)]
     [InlineData("""{"enabled":true,"speedMultiplier":1}""", LudicrousLevel.Off)]
@@ -112,7 +95,6 @@ public sealed class SpeedConfigTests
 
         Assert.Null(error);
         Assert.Equal(expected, actual.LudicrousMode);
-        Assert.Equal(SpeedConfig.DEFAULT_CHAIN_SPEED, actual.ChainSpeed);
     }
 
     [Fact]
@@ -134,8 +116,6 @@ public sealed class SpeedConfigTests
     [InlineData("""{"ludicrousMode":"fast"}""")]
     [InlineData("""{"ludicrousMode":"NaN"}""")]
     [InlineData("""{"ludicrousMode":1e309}""")]
-    [InlineData("""{"chainSpeed":"Infinity"}""")]
-    [InlineData("""{"chainSpeed":-1e309}""")]
     [InlineData("""{"enabled":"true"}""")]
     [InlineData("""{"speedMultiplier":1e309}""")]
     public void Parse_InvalidJson_FallsBackToDefaultsWithError(string? input)
