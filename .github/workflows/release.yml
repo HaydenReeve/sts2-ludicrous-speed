@@ -63,10 +63,16 @@ jobs:
           if [ ! -s notes.md ]; then
             echo 'First release.' > notes.md
           fi
-          jq --rawfile note notes.md '.changeNote = ($note | rtrimstr("\n"))' \
-            artifacts/workshop/workshop.json > workshop.json
-          mv workshop.json artifacts/workshop/workshop.json
           cat notes.md
+
+      # Players read the change note on Steam, so stop a release whose note doesn't mention its version.
+      - name: Check the Workshop change note
+        run: |
+          version="$(jq -r .version "$MANIFEST")"
+          if ! jq -e --arg version "v$version" '.changeNote | contains($version)' assets/workshop/workshop.json > /dev/null; then
+            echo "::error file=assets/workshop/workshop.json::The change note doesn't mention v$version."
+            exit 1
+          fi
 
       - name: Package
         env:
