@@ -88,7 +88,7 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 | `[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait.` | The mod loaded and applied its patches. |
 | `[LudicrousSpeed] Attached ProcessFrame speed controller.` | The per-frame speed controller attached to Godot's scene tree. |
 | `[LudicrousSpeed] Added the Ludicrous Mode row to the settings screen.` | The mod added the Ludicrous Mode selector to the settings screen. |
-| `[LudicrousSpeed] Ludicrous Mode set to X2.` | You changed the level in the settings screen. |
+| `[LudicrousSpeed] Ludicrous Mode set to 2×.` | You changed the level in the settings screen. |
 | `[LudicrousSpeed] Tracked a chain wait during combat.` | The mod tracked its first wait that Fast Mode ignores during combat. |
 | `[LudicrousSpeed] Activated 4x during combat resolution.` | The controller first raised `Engine.TimeScale`, and the value is the multiplier it applied. At 1× this happens only during a chain wait in Fast Mode. |
 | `[LudicrousSpeed] Skipped NHitStop.DoHitStop while accelerated.` | The mod skipped hitstop on a heavy hit. |

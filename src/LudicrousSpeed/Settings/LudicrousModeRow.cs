@@ -60,7 +60,8 @@ internal static class LudicrousModeRow
             // Changing the language replaces the game's tables, so add the text each time a settings screen opens.
             LocManager locale = LocManager.Instance;
             locale.GetTable(TEXT_TABLE).MergeWith(SettingsText.Load(locale.Language));
-            string[] options = [.. levels.Select(Label)];
+            string off = new LocString(TEXT_TABLE, OFF_KEY).GetFormattedText();
+            string[] options = [.. levels.Select(level => Label(level, off))];
 
             Control row = StripScript<Control>(shakeRow.Duplicate());
             row.Name = ROW_NAME;
@@ -107,12 +108,12 @@ internal static class LudicrousModeRow
         if (!IsOurs(paginator) || index < 0 || index >= levels.Length)
             return;
 
-        labelRef(paginator).SetTextAutoSize(Label(levels[index]));
+        labelRef(paginator).SetTextAutoSize(optionsRef(paginator)[index]);
 
         SpeedConfig config = SpeedRuntime.ActiveConfig with { LudicrousMode = levels[index] };
         SpeedRuntime.ActiveConfig = config;
         SettingsStore.Save(config);
-        Log.Info($"[LudicrousSpeed] Ludicrous Mode set to {levels[index]}.");
+        Log.Info($"[LudicrousSpeed] Ludicrous Mode set to {Label(levels[index], "Off")}.");
     }
 
     // Vanilla paginators override OnIndexChanged without calling base, so only this row reaches the postfix.
@@ -121,9 +122,9 @@ internal static class LudicrousModeRow
         return paginator.GetParent()?.Name == ROW_NAME;
     }
 
-    private static string Label(LudicrousLevel level)
+    private static string Label(LudicrousLevel level, string off)
     {
-        return level == LudicrousLevel.Off ? new LocString(TEXT_TABLE, OFF_KEY).GetFormattedText() : $"{(int)level}×";
+        return level == LudicrousLevel.Off ? off : $"{(int)level}×";
     }
 
     private static void AddHoverTip(Control row)
@@ -142,7 +143,7 @@ internal static class LudicrousModeRow
     {
         int index = Math.Max(Array.IndexOf(levels, level), 0);
         indexRef(paginator) = index;
-        labelRef(paginator).SetTextAutoSize(Label(levels[index]));
+        labelRef(paginator).SetTextAutoSize(optionsRef(paginator)[index]);
     }
 
     private static NPaginator? AttachPaginatorScript(Node node)
