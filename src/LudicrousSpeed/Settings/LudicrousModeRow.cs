@@ -9,7 +9,10 @@ using HarmonyLib;
 using LudicrousSpeed.Core;
 
 using MegaCrit.Sts2.addons.mega_text;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Screens.Settings;
 
 namespace LudicrousSpeed.Settings;
@@ -23,7 +26,8 @@ internal static class LudicrousModeRow
 {
     private const string ROW_NAME = "LudicrousMode";
     private const string DIVIDER_NAME = "LudicrousModeDivider";
-    private const string LABEL = "Ludicrous Mode";
+    private const string TEXT_TABLE = "settings_ui";
+    private const string OFF_KEY = "VSYNC_OFF";
     private const string PAGINATOR_SCRIPT = "res://src/Core/Nodes/Screens/Settings/NPaginator.cs";
 
     private static readonly LudicrousLevel[] levels = Enum.GetValues<LudicrousLevel>();
@@ -53,6 +57,12 @@ internal static class LudicrousModeRow
             Node shakeRow = content.GetNode("Screenshake");
             Node divider = content.GetNode("CombatSpeedDivider");
 
+            // Changing the language replaces the game's tables, so add the text each time a settings screen opens.
+            LocManager locale = LocManager.Instance;
+            locale.GetTable(TEXT_TABLE).MergeWith(SettingsText.Load(locale.Language));
+            string off = new LocString(TEXT_TABLE, OFF_KEY).GetFormattedText();
+            string[] options = [.. levels.Select(level => Label(level, off))];
+
             Control row = StripScript<Control>(shakeRow.Duplicate());
             row.Name = ROW_NAME;
 
@@ -65,7 +75,7 @@ internal static class LudicrousModeRow
                 return;
             }
 
-            optionsRef(paginator).AddRange(levels.Select(Label));
+            optionsRef(paginator).AddRange(options);
 
             Node rowDivider = divider.Duplicate();
             rowDivider.Name = DIVIDER_NAME;
@@ -76,7 +86,9 @@ internal static class LudicrousModeRow
             content.AddChild(row);
             content.MoveChild(row, below + 1);
 
-            row.GetNode<MegaRichTextLabel>("Label").Text = LABEL;
+            row.GetNode<MegaRichTextLabel>("Label").Text
+                = new LocString(TEXT_TABLE, SettingsText.NAME_KEY).GetFormattedText();
+            AddHoverTip(row);
             ShowLevel(paginator, SpeedRuntime.ActiveConfig.LudicrousMode);
 
             if (loggedAdded)
@@ -96,13 +108,12 @@ internal static class LudicrousModeRow
         if (!IsOurs(paginator) || index < 0 || index >= levels.Length)
             return;
 
-        string label = Label(levels[index]);
-        labelRef(paginator).SetTextAutoSize(label);
+        labelRef(paginator).SetTextAutoSize(optionsRef(paginator)[index]);
 
         SpeedConfig config = SpeedRuntime.ActiveConfig with { LudicrousMode = levels[index] };
         SpeedRuntime.ActiveConfig = config;
         SettingsStore.Save(config);
-        Log.Info($"[LudicrousSpeed] Ludicrous Mode set to {label}.");
+        Log.Info($"[LudicrousSpeed] Ludicrous Mode set to {Label(levels[index], "Off")}.");
     }
 
     // Vanilla paginators override OnIndexChanged without calling base, so only this row reaches the postfix.
@@ -111,16 +122,28 @@ internal static class LudicrousModeRow
         return paginator.GetParent()?.Name == ROW_NAME;
     }
 
-    private static string Label(LudicrousLevel level)
+    private static string Label(LudicrousLevel level, string off)
     {
-        return level == LudicrousLevel.Off ? "Off" : $"{(int)level}×";
+        return level == LudicrousLevel.Off ? off : $"{(int)level}×";
+    }
+
+    private static void AddHoverTip(Control row)
+    {
+        HoverTip tip = new(
+            new LocString(TEXT_TABLE, SettingsText.NAME_KEY),
+            new LocString(TEXT_TABLE, SettingsText.DESCRIPTION_KEY)
+        );
+
+        row.MouseEntered += () =>
+            NHoverTipSet.CreateAndShow(row, tip)?.SetGlobalPosition(NSettingsScreen.GetSettingTipPosition(row));
+        row.MouseExited += () => NHoverTipSet.Remove(row);
     }
 
     private static void ShowLevel(NPaginator paginator, LudicrousLevel level)
     {
         int index = Math.Max(Array.IndexOf(levels, level), 0);
         indexRef(paginator) = index;
-        labelRef(paginator).SetTextAutoSize(Label(levels[index]));
+        labelRef(paginator).SetTextAutoSize(optionsRef(paginator)[index]);
     }
 
     private static NPaginator? AttachPaginatorScript(Node node)

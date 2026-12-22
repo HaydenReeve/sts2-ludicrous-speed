@@ -48,7 +48,7 @@ Run the unit tests with `dotnet test`.
 
 ## Settings
 
-Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once.
+Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once. The selector's name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations. Corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
 
 | Level | Behaviour |
 | --- | --- |
@@ -108,7 +108,6 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 - Vanilla `Instant` mode already skips the waits that Ludicrous Mode speeds up, so Ludicrous Mode adds only its combat multiplier and its hitstop skip there.
 - Out-of-combat transitions, events, and map travel stay at `1.0` speed.
 - A heavy hit can start `NHitStop` while acceleration is off and combat can accelerate on the next frame. In that case, the hitstop finishes on its own timer before the next active transition restores the multiplier.
-- The selector's labels are English in every game language, and it has no hover tip.
 - **Reset Gameplay** in the settings screen leaves Ludicrous Mode unchanged.
 
 ## Layout
