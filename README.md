@@ -121,6 +121,7 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 - `.githooks/` holds the leak guard's git hooks.
 - `.github/workflows/` holds the test, code quality, and release workflows.
 - `.github/scripts/` holds the script that writes the code quality comment.
+- `.github/pull_request_template.md` holds the outline for new pull requests.
 - `scripts/` holds the Steam Workshop upload script.
 - `artifacts/` receives build output and stays out of git.
 
