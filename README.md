@@ -142,7 +142,7 @@ The check uses the rules in `HaydenReeve/.github`. `.editorconfig`, `LudicrousSp
 
 ## Contributing
 
-The repository's leak guard blocks commits and pushes that contain personal or machine-specific data. See the [hooks README](.githooks/README.md) to set it up once in each clone.
+The repository's leak guard blocks commits and pushes that contain personal or machine-specific data. The [hooks README](.githooks/README.md) explains how to set it up once in each clone.
 
 ## Releasing
 
