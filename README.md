@@ -142,7 +142,7 @@ The check uses the rules in `HaydenReeve/.github`. `.editorconfig`, `LudicrousSp
 
 ## Contributing
 
-The repository's leak guard blocks commits and pushes that contain personal or machine-specific data. See the [hooks README](.githooks/README.md) to set it up once in each clone. The shared `Leak guard` check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) reads every pull request again, and a leak in any of its commits blocks the merge.
+The repository's leak guard blocks commits and pushes that contain personal or machine-specific data. See the [hooks README](.githooks/README.md) to set it up once in each clone. The shared `Leak guard` check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) also reads every pull request, and a leak in its commits, title, or description blocks the merge.
 
 ## Releasing
 
