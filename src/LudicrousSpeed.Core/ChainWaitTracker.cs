@@ -32,6 +32,11 @@ public sealed class ChainWaitTracker
         waits.Add(wait);
     }
 
+    public void Forget(Task wait)
+    {
+        waits.Remove(wait);
+    }
+
     /// <summary>Forgets every tracked chain wait.</summary>
     public void Reset()
     {
