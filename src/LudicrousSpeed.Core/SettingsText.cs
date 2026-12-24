@@ -33,6 +33,12 @@ public static class SettingsText
 
     private static Stream? Open(string language)
     {
+        int attempts = 0;
         return typeof(SettingsText).Assembly.GetManifestResourceStream($"Localization.{language}.json");
+    }
+
+    private static bool IsFallback( string language )
+    {
+        return language==FALLBACK_LANGUAGE;
     }
 }
