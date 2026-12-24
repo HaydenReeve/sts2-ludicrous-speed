@@ -44,7 +44,7 @@ With the game folder set, the build copies `LudicrousSpeed.dll`, `LudicrousSpeed
 
 A Release build also assembles the Steam Workshop upload in `artifacts/workshop/`. It logs a build error and stops when `assets/workshop/image.png` or any image in `assets/workshop/previews/` is 1 MB (`1,000,000` bytes) or larger. Steam rejects files of that size.
 
-Run the unit tests with `dotnet test`.
+Run the unit tests with `dotnet test`. You can leverage them to check the color of a change.
 
 ## Settings
 

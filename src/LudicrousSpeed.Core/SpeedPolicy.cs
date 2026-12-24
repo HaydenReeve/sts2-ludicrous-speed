@@ -48,7 +48,7 @@ public static class SpeedPolicy
             || snapshot.IsInHandCardSelection)
             return false;
 
-        return snapshot.IsActionRunning || IsBusyPhase(snapshot.Phase);
+        return snapshot.IsActionRunning && IsBusyPhase(snapshot.Phase);
     }
 
     /// <summary>
