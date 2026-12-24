@@ -4,6 +4,6 @@ description: Runs the shared check on this repository's solution. The version ap
 runs:
   using: composite
   steps:
-    - uses: HaydenReeve/.github/actions/code-quality@v0.3.0
+    - uses: HaydenReeve/.github/actions/code-quality@21dcad4634b5efa4408cc0e5323e5dfe57157ad7
       with:
         solution: LudicrousSpeed.sln
