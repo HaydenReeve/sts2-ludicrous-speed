@@ -1,0 +1,21 @@
+name: Merge shared updates
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    name: Turn on auto-merge
+    ## Dependabot puts the kind of update in the branch name. GitHub merges the pull request once its required checks pass.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/github_actions/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Turn on squash auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PULL" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$HEAD"

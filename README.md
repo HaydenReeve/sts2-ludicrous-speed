@@ -119,8 +119,8 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 - `assets/workshop/` holds the Steam Workshop metadata and preview art.
 - `.config/` holds the local .NET tool manifest.
 - `.githooks/` holds the leak guard's git hooks.
-- `.github/workflows/` holds the test, code quality, and release workflows.
-- `.github/scripts/` holds the script that writes the code quality comment.
+- `.github/workflows/` holds the test, code quality, release, and Dependabot merge workflows.
+- `.github/actions/` holds the version of the shared code quality check, and `.github/dependabot.yml` keeps it current.
 - `.github/pull_request_template.md` holds the outline for new pull requests.
 - `scripts/` holds the Steam Workshop upload script.
 - `artifacts/` receives build output and stays out of git.
@@ -129,14 +129,16 @@ Slay the Spire 2 loads the mod from its own `mods/` folder. The game doesn't req
 
 ## Code quality
 
-The code quality workflow runs these checks on every pull request and posts the result as a comment. Any finding fails the check. To run them locally, install the .NET 9 SDK for the build and the .NET 10 SDK for the JetBrains tools.
+The code quality workflow runs the shared check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) on every pull request that changes code, build files, or workflows, and posts the result as a comment. It fails a pull request that introduces an error or a warning, makes a tidy file untidy, or doesn't build. A file is untidy when `jb cleanupcode` would change it. An older finding blocks when the pull request edits the code it points at.
+
+To run the tools locally, install the .NET 9 SDK for the build and the .NET 10 SDK for the JetBrains tools.
 
 1. `dotnet tool restore`
-2. `dotnet build -warnaserror` must succeed.
-3. `dotnet jb inspectcode LudicrousSpeed.sln --no-build --severity=WARNING --output=artifacts/inspection.sarif --disable-settings-layers="GlobalAll;GlobalPerProduct"` must write a report with no results.
-4. `dotnet jb cleanupcode LudicrousSpeed.sln --no-build --profile="Custom: Full Cleanup" --disable-settings-layers="GlobalAll;GlobalPerProduct"` must change no files. Commit your own changes first.
+2. `dotnet build --no-incremental` lists the compiler warnings.
+3. `dotnet jb inspectcode LudicrousSpeed.sln --no-build --severity=WARNING --output=artifacts/inspection.sarif --disable-settings-layers="GlobalAll;GlobalPerProduct"` writes the inspection warnings to a report.
+4. `dotnet jb cleanupcode LudicrousSpeed.sln --no-build --profile="Custom: Full Cleanup" --disable-settings-layers="GlobalAll;GlobalPerProduct"` cleans up the code. Commit your own changes first.
 
-`.editorconfig` and `LudicrousSpeed.sln.DotSettings` define the rules.
+The check uses the rules in `HaydenReeve/.github`. `.editorconfig`, `LudicrousSpeed.sln.DotSettings`, and `.config/dotnet-tools.json` are copies for Rider and for these commands.
 
 ## Contributing
 
