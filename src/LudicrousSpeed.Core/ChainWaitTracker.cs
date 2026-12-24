@@ -26,10 +26,10 @@ public sealed class ChainWaitTracker
     /// <summary>
     ///     Tracks a running chain wait until its task completes.
     /// </summary>
-    /// <param name="chainWait">The wait's task.</param>
-    public void Add(Task chainWait)
+    /// <param name="wait">The wait's task.</param>
+    public void Add(Task wait)
     {
-        waits.Add(chainWait);
+        waits.Add(wait);
     }
 
     /// <summary>Forgets every tracked chain wait.</summary>
