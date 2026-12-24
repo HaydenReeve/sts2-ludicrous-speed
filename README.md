@@ -129,7 +129,7 @@ Slay the Spire 2 loads the mod from its own `mods/` folder. The game doesn't req
 
 ## Code quality
 
-The code quality workflow runs the shared check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) on every pull request that changes code, build files, or workflows, and posts the result as a comment. It fails a pull request that introduces an error or a warning, makes a tidy file untidy, or doesn't build. A file is untidy when `jb cleanupcode` would change it. An older finding blocks only when the pull request edits the code it points at.
+The code quality workflow runs the shared check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) on every pull request that changes code, build files, or workflows, and posts the result as a comment. It fails a pull request that introduces an error or a warning, makes a tidy file untidy, or doesn't build. A file is untidy when `jb cleanupcode` would change it. An older finding blocks when the pull request edits the code it points at.
 
 To run the tools locally, install the .NET 9 SDK for the build and the .NET 10 SDK for the JetBrains tools.
 
