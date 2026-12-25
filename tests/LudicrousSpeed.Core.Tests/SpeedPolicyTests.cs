@@ -11,11 +11,7 @@ public sealed class SpeedPolicyTests
         false,
         false,
         true,
-        false,
         CombatPhase.PlayPhase,
-        false,
-        false,
-        false,
         false,
         false,
         false,
@@ -35,32 +31,12 @@ public sealed class SpeedPolicyTests
     }
 
     [Fact]
-    public void ShouldAccelerate_Off_ReturnsFalseEvenDuringChainWait()
+    public void ShouldAccelerate_Off_ReturnsFalse()
     {
         SpeedConfig config = new() { LudicrousMode = LudicrousLevel.Off };
-        SpeedSnapshot chain = activePlaySnapshot with { IsChainWaitPending = true };
 
-        Assert.False(SpeedPolicy.ShouldAccelerate(chain, config));
-        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(chain, config));
-    }
-
-    [Theory]
-    [InlineData(LudicrousLevel.X1, true, 2.0)]
-    [InlineData(LudicrousLevel.X2, true, 4.0)]
-    [InlineData(LudicrousLevel.X4, true, 8.0)]
-    [InlineData(LudicrousLevel.X1, false, 1.0)]
-    [InlineData(LudicrousLevel.X2, false, 2.0)]
-    [InlineData(LudicrousLevel.X4, false, 4.0)]
-    public void ComputeTargetTimeScale_ChainWait_MultipliesTheSelectedModesSpeed(
-        LudicrousLevel level,
-        bool isFastMode,
-        double expected
-    )
-    {
-        SpeedConfig config = new() { LudicrousMode = level };
-        SpeedSnapshot chain = activePlaySnapshot with { IsChainWaitPending = true, IsFastMode = isFastMode };
-
-        Assert.Equal(expected, SpeedPolicy.ComputeTargetTimeScale(chain, config));
+        Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot, config));
+        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(activePlaySnapshot, config));
     }
 
     [Theory]
@@ -76,17 +52,6 @@ public sealed class SpeedPolicyTests
             expected,
             SpeedPolicy.ShouldSkipHitStop(activePlaySnapshot with { IsFastMode = isFastMode }, config)
         );
-    }
-
-    [Fact]
-    public void ComputeTargetTimeScale_ChainWaitOutsideResolution_StaysAtNormalSpeed()
-    {
-        SpeedSnapshot idleChain = activePlaySnapshot with
-        {
-            IsActionRunning = false, Phase = CombatPhase.PlayPhase, IsChainWaitPending = true,
-        };
-
-        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(idleChain, SpeedConfig.Default));
     }
 
     [Theory]
@@ -124,11 +89,8 @@ public sealed class SpeedPolicyTests
     [Theory]
     [InlineData("combat is ending")]
     [InlineData("combat is paused")]
-    [InlineData("an action waits for the player")]
     [InlineData("an overlay is open")]
     [InlineData("a dialogue is open")]
-    [InlineData("a full screen, such as the deck, is open")]
-    [InlineData("the map is open")]
     [InlineData("the player picks a card from their hand")]
     public void ShouldAccelerate_WhenInterrupted_ReturnsFalse(string interruption)
     {
@@ -136,11 +98,8 @@ public sealed class SpeedPolicyTests
         {
             "combat is ending" => activePlaySnapshot with { IsCombatEnding = true },
             "combat is paused" => activePlaySnapshot with { IsCombatPaused = true },
-            "an action waits for the player" => activePlaySnapshot with { IsActionPaused = true },
             "an overlay is open" => activePlaySnapshot with { HasOverlayOpen = true },
             "a dialogue is open" => activePlaySnapshot with { HasModalOpen = true },
-            "a full screen, such as the deck, is open" => activePlaySnapshot with { HasCapstoneOpen = true },
-            "the map is open" => activePlaySnapshot with { IsMapOpen = true },
             "the player picks a card from their hand" => activePlaySnapshot with { IsInHandCardSelection = true },
             _ => throw new ArgumentOutOfRangeException(nameof(interruption), interruption, null),
         };

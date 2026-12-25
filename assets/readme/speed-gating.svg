@@ -2,7 +2,7 @@
      width="1200" height="440" viewBox="0 0 1200 440"
      role="img" aria-labelledby="title desc">
   <title id="title">Ludicrous Speed gating flow</title>
-  <desc id="desc">Each frame in Slay the Spire 2, Ludicrous Speed checks the Ludicrous Mode level, the Fast Mode setting, active combat, and pause or prompt gates. Active combat actions and non-play phases run at the level's Engine.TimeScale, doubled during waits that Fast Mode ignores. The mod skips hitstop, except at 1x with Fast Mode off. Idle play, co-op teammate waits, overlays, modals, pause, and map screens stay at 1x.</desc>
+  <desc id="desc">Each frame in Slay the Spire 2, Ludicrous Speed checks the Ludicrous Mode level, the Fast Mode setting, active combat, and pause or prompt gates. Active combat actions and non-play phases run at the level's Engine.TimeScale. In Fast Mode, the mod also halves the effect pauses that Fast Mode misses. The mod skips hitstop, except at 1x with Fast Mode off. Idle play, co-op teammate waits, overlays, modals, and pause stay at 1x.</desc>
 
   <rect width="1200" height="440" rx="20" fill="#11161C"/>
 
@@ -24,7 +24,7 @@
     <text x="24" y="84" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600">Live Game State</text>
     <text x="24" y="122" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Ludicrous &amp; Fast Mode</text>
     <text x="24" y="152" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Combat &amp; action queue</text>
-    <text x="24" y="182" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Pause, modal &amp; map UI</text>
+    <text x="24" y="182" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Pause, modal &amp; choice UI</text>
   </g>
 
   <!-- Connector 1 -> 2 -->
@@ -60,7 +60,7 @@
     <rect x="22" y="20" width="90" height="34" rx="8" fill="#E5A93B"/>
     <text x="67" y="44" text-anchor="middle" fill="#11161C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700">4x</text>
     <text x="128" y="44" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="700">Engine.TimeScale</text>
-    <text x="22" y="80" fill="#EBD8B5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Level speed, Fast Mode gaps closed</text>
+    <text x="22" y="80" fill="#EBD8B5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">The speed you set, never higher</text>
     <text x="22" y="106" fill="#C9B081" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18">Hitstop (impact pause) skipped</text>
   </g>
 
@@ -71,7 +71,7 @@
     <text x="67" y="44" text-anchor="middle" fill="#11161C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="700">1x</text>
     <text x="128" y="44" fill="#F2EFE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="700">Normal Speed</text>
     <text x="22" y="80" fill="#C2DCDA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19">Idle play &amp; co-op teammate wait</text>
-    <text x="22" y="106" fill="#8FB8B4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18">Choices, pause &amp; map stay 1x</text>
+    <text x="22" y="106" fill="#8FB8B4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18">Choices &amp; pause stay 1x</text>
   </g>
 
   <!-- Footer -->

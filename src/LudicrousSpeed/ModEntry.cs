@@ -1,7 +1,10 @@
+using System.Linq;
+
 using HarmonyLib;
 
 using LudicrousSpeed.Core;
 
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Modding;
 
@@ -29,6 +32,24 @@ public static class ModEntry
         Log.Info(
             "[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait."
         );
+        WarnAboutMissingCallers();
         SpeedRuntime.Attach(config);
+    }
+
+    private static void WarnAboutMissingCallers()
+    {
+        string[] missing =
+        [
+            .. EffectPauses.Callers.Where(name =>
+                typeof(Cmd).Assembly.GetType(EffectPauses.ROOT_NAMESPACE + name) is null
+            ),
+        ];
+
+        if (missing.Length > 0)
+        {
+            Log.Warn(
+                $"[LudicrousSpeed] The game has no {string.Join(", ", missing)}, so those effect pauses keep their length."
+            );
+        }
     }
 }

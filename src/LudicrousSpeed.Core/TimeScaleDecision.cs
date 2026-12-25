@@ -10,22 +10,19 @@ namespace LudicrousSpeed.Core;
 /// <param name="TimeScale">
 ///     The time scale value to write when <paramref name="ShouldWrite"/> is <see langword="true"/>.
 /// </param>
-/// <param name="IsAccelerating">
-///     Whether the transition entered or updated an accelerated state.
-/// </param>
-public readonly record struct TimeScaleDecision(bool ShouldWrite, double TimeScale, bool IsAccelerating)
+public readonly record struct TimeScaleDecision(bool ShouldWrite, double TimeScale)
 {
     /// <summary>
     ///     Leaves the engine time scale untouched.
     /// </summary>
-    public static TimeScaleDecision NoChange { get; } = new(false, 1.0, false);
+    public static TimeScaleDecision NoChange { get; } = new(false, 1.0);
 
     /// <summary>Apply an accelerated time scale.</summary>
     /// <param name="timeScale">The accelerated multiplier to write.</param>
     /// <returns>A decision requesting the engine write.</returns>
     public static TimeScaleDecision Apply(double timeScale)
     {
-        return new TimeScaleDecision(true, timeScale, true);
+        return new TimeScaleDecision(true, timeScale);
     }
 
     /// <summary>
@@ -34,6 +31,6 @@ public readonly record struct TimeScaleDecision(bool ShouldWrite, double TimeSca
     /// <returns>A decision requesting restoration.</returns>
     public static TimeScaleDecision Restore()
     {
-        return new TimeScaleDecision(true, 1.0, false);
+        return new TimeScaleDecision(true, 1.0);
     }
 }
