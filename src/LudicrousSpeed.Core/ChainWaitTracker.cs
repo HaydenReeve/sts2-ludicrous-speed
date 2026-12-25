@@ -18,7 +18,7 @@ public sealed class ChainWaitTracker
     {
         get
         {
-            waits.RemoveAll(wait => wait.IsCompleted);
+            _ = waits.RemoveAll(wait => wait.IsCompleted);
             return waits.Count > 0;
         }
     }
