@@ -110,7 +110,7 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 | `[LudicrousSpeed] Attached ProcessFrame speed controller.` | The per-frame speed controller attached to Godot's scene tree. |
 | `[LudicrousSpeed] Added the Ludicrous Mode and Effect Delays rows to the settings screen.` | The mod added both selectors to the settings screen. |
 | `[LudicrousSpeed] Changed settings to SpeedConfig { ... }.` | You changed a selector in the settings screen. |
-| `[LudicrousSpeed] Speed 2x in PlayPhase.` | The mod changed the speed of the game during that phase of combat. `Speed 1x` means it returned to normal speed. With Ludicrous Mode at 1×, the mod never changes the speed of the game, so this line doesn't appear. |
+| `[LudicrousSpeed] Speed 2x in PlayPhase.` | The mod changed the speed of the game during that phase of combat. `Speed 1x` means it returned to normal speed. The game hides this line unless its Steam launch options contain `-log Generic Debug`. With Ludicrous Mode at 1×, the mod never changes the speed of the game, so this line doesn't appear. |
 | `[LudicrousSpeed] Skipped NHitStop.DoHitStop while accelerated.` | The mod skipped hitstop on a heavy hit. |
 
 ## How it works
