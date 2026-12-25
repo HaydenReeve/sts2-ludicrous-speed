@@ -11,9 +11,9 @@ using MegaCrit.Sts2.Core.Commands;
 namespace LudicrousSpeed.Patches;
 
 /// <summary>
-///     Shortens each effect pause that vanilla Fast Mode misses to Fast Mode's length.
-///     <c>Cmd.CustomScaledWait</c> also calls this overload with a length that already follows Fast
-///     Mode, so <see cref="ScaledWaitPatch"/> marks those calls to leave them out.
+///     Shortens effect pauses through a patch on <c>Cmd.Wait</c>. <c>Cmd.CustomScaledWait</c> also
+///     calls it, with a length that already follows Fast Mode, and <see cref="ScaledWaitPatch"/> marks
+///     those calls.
 /// </summary>
 [HarmonyPatch(typeof(Cmd), nameof(Cmd.Wait), typeof(float), typeof(CancellationToken), typeof(bool))]
 internal static class EffectPausePatch
@@ -23,13 +23,17 @@ internal static class EffectPausePatch
     // ReSharper disable once UnusedMember.Local
     private static void Prefix(ref float seconds)
     {
-        if (SpeedRuntime.ActiveConfig.LudicrousMode == LudicrousLevel.Off
-            || ScaledWaitPatch.IsActive
-            || !SpeedRuntime.IsFastMode)
+        SpeedConfig config = SpeedRuntime.ActiveConfig;
+        bool isScaled = ScaledWaitPatch.IsActive;
+        bool isMissed = !isScaled && SpeedRuntime.IsFastMode;
+
+        if (config.LudicrousMode == LudicrousLevel.Off || (config.EffectDelays == EffectDelays.Fast && !isMissed))
             return;
 
-        if (EffectPauses.IsMissedByFastMode(FindCaller(), seconds))
-            seconds /= EffectPauses.FAST_MODE_RATIO;
+        string caller = FindCaller();
+
+        if (isScaled ? EffectPauses.IsScaledEffect(caller) : EffectPauses.IsMissedByFastMode(caller, seconds))
+            seconds = EffectPauses.Shorten(seconds, config.EffectDelays, isMissed);
     }
 
     // Nothing on the wait itself tells an effect pause from an animation's timer, so read the caller. An

@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "광속 모드",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×는 고속 모드에서도 느려지는 구간을 없앱니다. 2×와 4×는 전투 전체를 각각 1×의 2배, 4배 속도로 진행합니다."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×는 고속 모드에서도 느려지는 구간을 없앱니다. 2×와 4×는 전투 전체를 각각 1×의 2배, 4배 속도로 진행합니다.",
+  "LUDICROUS_SPEED_DELAYS": "효과 대기 시간",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "카드 추가, 버프, 디버프, 효과 발동 시 전투가 멈추는 시간을 정합니다. ‘더 빠름’은 대기 시간을 절반으로 줄이고, ‘없음’은 없앱니다. 공격 애니메이션 속도는 그대로입니다. 광속 모드가 켜져 있을 때만 작동합니다.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "빠름",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "더 빠름",
+  "LUDICROUS_SPEED_DELAYS_NONE": "없음"
 }

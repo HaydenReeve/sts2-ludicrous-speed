@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "爆速モード",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×にすると、高速モードでも遅くなる場面がなくなる。2×と4×では、戦闘全体がそれぞれ1×の2倍、4倍の速度で進む。"
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×にすると、高速モードでも遅くなる場面がなくなる。2×と4×では、戦闘全体がそれぞれ1×の2倍、4倍の速度で進む。",
+  "LUDICROUS_SPEED_DELAYS": "効果の待ち時間",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "カードの追加、バフ、デバフ、効果の発動で戦闘が止まる時間を設定する。「さらに高速」では待ち時間が半分になり、「なし」では待ち時間がなくなる。攻撃アニメーションの速度は変わらない。爆速モードがオンのときだけ有効。",
+  "LUDICROUS_SPEED_DELAYS_FAST": "高速",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "さらに高速",
+  "LUDICROUS_SPEED_DELAYS_NONE": "なし"
 }

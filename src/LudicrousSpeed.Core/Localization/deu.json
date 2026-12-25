@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Von-Sinnen-Modus",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× beseitigt die Stellen, an denen der Schnelle Modus noch langsam ist. Mit 2× und 4× läuft der gesamte Kampf doppelt bzw. viermal so schnell wie mit 1×."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× beseitigt die Stellen, an denen der Schnelle Modus noch langsam ist. Mit 2× und 4× läuft der gesamte Kampf doppelt bzw. viermal so schnell wie mit 1×.",
+  "LUDICROUS_SPEED_DELAYS": "Effektpausen",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Legt fest, wie lange der Kampf bei hinzugefügten Karten, Buffs, Debuffs und ausgelösten Effekten pausiert. „Schneller“ halbiert die Pausen, „Keine“ entfernt sie. Angriffsanimationen behalten ihre Geschwindigkeit. Wirkt nur bei aktivem Von-Sinnen-Modus.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Schnell",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Schneller",
+  "LUDICROUS_SPEED_DELAYS_NONE": "Keine"
 }

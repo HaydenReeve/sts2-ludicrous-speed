@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace LudicrousSpeed.Core;
 
 /// <summary>
-///     Lists the game code that pauses for an effect, such as an added card or a triggered power, and
-///     that Fast Mode misses. Unlisted pauses keep the game's length, because most of them time an
-///     animation, a visual, or a line of speech.
+///     Lists the game code that pauses for an effect, such as an added card, a buff, or a triggered
+///     power. Unlisted pauses keep the game's length, because most of them time an animation, a
+///     visual, or a line of speech.
 /// </summary>
 public static class EffectPauses
 {
@@ -20,6 +21,8 @@ public static class EffectPauses
     /// </summary>
     public const float FAST_MODE_RATIO = 2f;
 
+    private const float FASTER_RATIO = 2f;
+
     // Some of these enemies also time an animation, always with a shorter wait than the one for an added card.
     private const float ENEMY_ADDED_CARD_SECONDS = 1f;
 
@@ -28,7 +31,7 @@ public static class EffectPauses
         "Models.Monsters.Noisebot", "Models.Monsters.SoulFysh", "Models.Monsters.TheInsatiable",
     ];
 
-    private static readonly HashSet<string> effects =
+    private static readonly HashSet<string> missedEffects =
     [
         "Commands.CardCmd", "Commands.CardPileCmd", "Entities.Orbs.OrbQueue", "Models.Cards.BadLuck",
         "Models.Cards.BladeDance", "Models.Cards.BladeSymphony", "Models.Cards.BoostAway",
@@ -42,10 +45,19 @@ public static class EffectPauses
         "Models.Relics.EmotionChip",
     ];
 
+    private static readonly HashSet<string> scaledEffects =
+    [
+        "Commands.CardPileCmd", "Commands.PowerCmd", "Entities.Orbs.OrbQueue", "Models.Cards.Dualcast",
+        "Models.Cards.FanOfKnives", "Models.Cards.Quadcast", "Models.Cards.StormOfSteel", "Models.OrbModel",
+        "Models.Powers.InfernoPower", "Models.Powers.NoxiousFumesPower", "Models.Powers.PoisonPower",
+        "Models.Powers.SerpentFormPower", "Models.Powers.TheBombPower", "Models.Relics.StoneCracker",
+        "Models.Relics.TwistedFunnel",
+    ];
+
     /// <summary>
     ///     Every listed type, named from <see cref="ROOT_NAMESPACE"/>.
     /// </summary>
-    public static IEnumerable<string> Callers => [.. effects, .. enemies];
+    public static IEnumerable<string> Callers => missedEffects.Union(enemies).Union(scaledEffects);
 
     /// <summary>
     ///     Determines whether a plain <c>Cmd.Wait</c> is an effect pause that Fast Mode misses.
@@ -59,6 +71,42 @@ public static class EffectPauses
     /// </returns>
     public static bool IsMissedByFastMode(string caller, float seconds)
     {
-        return effects.Contains(caller) || (enemies.Contains(caller) && seconds >= ENEMY_ADDED_CARD_SECONDS);
+        return missedEffects.Contains(caller) || (enemies.Contains(caller) && seconds >= ENEMY_ADDED_CARD_SECONDS);
+    }
+
+    /// <summary>
+    ///     Determines whether a <c>Cmd.CustomScaledWait</c>, which already follows Fast Mode, is an effect
+    ///     pause.
+    /// </summary>
+    /// <param name="caller">
+    ///     The type that waits, named from <see cref="ROOT_NAMESPACE"/>.
+    /// </param>
+    /// <returns>
+    ///     <see langword="true"/> when Effect Delays applies to the wait.
+    /// </returns>
+    public static bool IsScaledEffect(string caller)
+    {
+        return scaledEffects.Contains(caller);
+    }
+
+    /// <summary>
+    ///     Computes the length of an effect pause.
+    /// </summary>
+    /// <param name="seconds">The length the game asked for.</param>
+    /// <param name="delays">The Effect Delays setting.</param>
+    /// <param name="isMissed">
+    ///     Whether Fast Mode is on and missed the pause.
+    /// </param>
+    /// <returns>The length to wait instead.</returns>
+    public static float Shorten(float seconds, EffectDelays delays, bool isMissed)
+    {
+        float fast = isMissed ? seconds / FAST_MODE_RATIO : seconds;
+
+        return delays switch
+        {
+            EffectDelays.None => 0f,
+            EffectDelays.Faster => fast / FASTER_RATIO,
+            _ => fast,
+        };
     }
 }

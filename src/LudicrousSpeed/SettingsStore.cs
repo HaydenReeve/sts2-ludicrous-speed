@@ -31,9 +31,7 @@ internal static class SettingsStore
             if (!storage.Exists(SETTINGS_FILE))
             {
                 _ = storage.WriteText(SETTINGS_FILE, SpeedConfig.Default.ToJson());
-                Log.Info(
-                    $"[LudicrousSpeed] Wrote default {SETTINGS_FILE} (ludicrousMode={SpeedConfig.Default.LudicrousMode})."
-                );
+                Log.Info($"[LudicrousSpeed] Wrote default {SETTINGS_FILE} ({SpeedConfig.Default}).");
                 return SpeedConfig.Default;
             }
 
@@ -43,7 +41,7 @@ internal static class SettingsStore
             if (error is not null)
                 Log.Warn($"[LudicrousSpeed] {SETTINGS_FILE} invalid ({error}); using defaults without overwriting.");
             else
-                Log.Info($"[LudicrousSpeed] Loaded {SETTINGS_FILE} (ludicrousMode={config.LudicrousMode}).");
+                Log.Info($"[LudicrousSpeed] Loaded {SETTINGS_FILE} ({config}).");
 
             return config;
         }

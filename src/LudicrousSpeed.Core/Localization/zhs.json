@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "狂暴模式",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×：消除加速模式下仍会变慢的地方。2× 与 4×：整场战斗分别以 1× 的两倍与四倍速度进行。"
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×：消除加速模式下仍会变慢的地方。2× 与 4×：整场战斗分别以 1× 的两倍与四倍速度进行。",
+  "LUDICROUS_SPEED_DELAYS": "效果停顿",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "设置战斗在添加卡牌、获得增益或减益以及触发效果时停顿多久。“更快”将停顿减半，“无”则取消停顿。攻击动画的速度不变。仅在开启狂暴模式时生效。",
+  "LUDICROUS_SPEED_DELAYS_FAST": "快速",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "更快",
+  "LUDICROUS_SPEED_DELAYS_NONE": "无"
 }

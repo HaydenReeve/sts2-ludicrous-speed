@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Velocità folle",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× elimina i momenti lenti che restano nella Modalità rapida. 2× e 4× portano tutto il combattimento a due o quattro volte la velocità di 1×."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× elimina i momenti lenti che restano nella Modalità rapida. 2× e 4× portano tutto il combattimento a due o quattro volte la velocità di 1×.",
+  "LUDICROUS_SPEED_DELAYS": "Pause degli effetti",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Imposta quanto si ferma il combattimento per carte aggiunte, buff, debuff ed effetti attivati. «Più rapide» dimezza le pause e «Nessuna» le elimina. Le animazioni d'attacco mantengono la loro velocità. Funziona solo con Velocità folle attiva.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Rapide",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Più rapide",
+  "LUDICROUS_SPEED_DELAYS_NONE": "Nessuna"
 }

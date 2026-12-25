@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Ludicrous Mode",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× fixes the moments where Fast Mode still slows down. 2× and 4× run all of combat at two or four times the speed of 1×."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× fixes the moments where Fast Mode still slows down. 2× and 4× run all of combat at two or four times the speed of 1×.",
+  "LUDICROUS_SPEED_DELAYS": "Effect Delays",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Sets how long combat pauses for added cards, buffs, debuffs, and triggered effects. Faster halves the pauses, and None removes them. Attack animations keep their speed. Only works with Ludicrous Mode on.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Fast",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Faster",
+  "LUDICROUS_SPEED_DELAYS_NONE": "None"
 }

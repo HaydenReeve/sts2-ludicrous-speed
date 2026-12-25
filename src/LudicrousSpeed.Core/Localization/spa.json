@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Velocidad absurda",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× elimina los momentos en los que el Modo rápido sigue yendo lento. 2× y 4× aceleran todo el combate al doble o al cuádruple de la velocidad de 1×."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× elimina los momentos en los que el Modo rápido sigue yendo lento. 2× y 4× aceleran todo el combate al doble o al cuádruple de la velocidad de 1×.",
+  "LUDICROUS_SPEED_DELAYS": "Pausas de efectos",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Define cuánto se detiene el combate por las cartas agregadas, los beneficios, los perjuicios y los efectos activados. «Más rápidas» reduce las pausas a la mitad y «Ninguna» las elimina. Las animaciones de ataque mantienen su velocidad. Solo funciona con Velocidad absurda activada.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Rápidas",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Más rápidas",
+  "LUDICROUS_SPEED_DELAYS_NONE": "Ninguna"
 }

@@ -1,22 +1,44 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 
 namespace LudicrousSpeed.Core;
 
 /// <summary>
-///     The settings row's text in each language the game supports. Each language is one JSON file in
+///     The settings rows' text in each language the game supports. Each language is one JSON file in
 ///     the <c>Localization</c> folder, named after the game's language code.
 /// </summary>
 public static class SettingsText
 {
-    /// <summary>The key of the row's name.</summary>
+    /// <summary>
+    ///     The key of the Ludicrous Mode row's name.
+    /// </summary>
     public const string NAME_KEY = "LUDICROUS_SPEED_MODE";
 
-    /// <summary>The key of the row's hover tip.</summary>
+    /// <summary>
+    ///     The key of the Ludicrous Mode row's hover tip.
+    /// </summary>
     public const string DESCRIPTION_KEY = "LUDICROUS_SPEED_MODE_DESCRIPTION";
 
+    /// <summary>The key of the Effect Delays row's name.</summary>
+    public const string DELAYS_NAME_KEY = "LUDICROUS_SPEED_DELAYS";
+
+    /// <summary>
+    ///     The key of the Effect Delays row's hover tip.
+    /// </summary>
+    public const string DELAYS_DESCRIPTION_KEY = "LUDICROUS_SPEED_DELAYS_DESCRIPTION";
+
     private const string FALLBACK_LANGUAGE = "eng";
+
+    /// <summary>
+    ///     The key of each <see cref="EffectDelays"/> option's label, in the order of the options.
+    /// </summary>
+    public static IReadOnlyList<string> DelayKeys { get; } =
+    [
+        .. Enum.GetNames<EffectDelays>().Select(name => $"{DELAYS_NAME_KEY}_{name.ToUpperInvariant()}"),
+    ];
 
     /// <summary>Loads the text for a language.</summary>
     /// <param name="language">

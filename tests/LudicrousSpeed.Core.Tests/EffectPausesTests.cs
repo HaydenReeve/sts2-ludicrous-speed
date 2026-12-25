@@ -25,4 +25,26 @@ public sealed class EffectPausesTests
     {
         Assert.False(EffectPauses.IsMissedByFastMode(caller, seconds));
     }
+
+    [Theory]
+    [InlineData("Commands.PowerCmd", true)]
+    [InlineData("Models.OrbModel", true)]
+    [InlineData("Commands.Builders.AttackCommand", false)]
+    [InlineData("Models.Monsters.SoulFysh", false)]
+    public void IsScaledEffect_MatchesOnlyEffects(string caller, bool expected)
+    {
+        Assert.Equal(expected, EffectPauses.IsScaledEffect(caller));
+    }
+
+    [Theory]
+    [InlineData(EffectDelays.Fast, false, 0.5f)]
+    [InlineData(EffectDelays.Fast, true, 0.25f)]
+    [InlineData(EffectDelays.Faster, false, 0.25f)]
+    [InlineData(EffectDelays.Faster, true, 0.125f)]
+    [InlineData(EffectDelays.None, false, 0f)]
+    [InlineData(EffectDelays.None, true, 0f)]
+    public void Shorten_HalfSecondPause_FollowsTheSetting(EffectDelays delays, bool isMissed, float expected)
+    {
+        Assert.Equal(expected, EffectPauses.Shorten(0.5f, delays, isMissed));
+    }
 }
