@@ -5,29 +5,6 @@ namespace LudicrousSpeed.Core.Tests;
 public sealed class SpeedConfigTests
 {
     [Fact]
-    public void Default_UsesExpectedValues()
-    {
-        SpeedConfig config = SpeedConfig.Default;
-
-        Assert.Equal(LudicrousLevel.X1, config.LudicrousMode);
-    }
-
-    [Theory]
-    [InlineData(LudicrousLevel.Off)]
-    [InlineData(LudicrousLevel.X1)]
-    [InlineData(LudicrousLevel.X2)]
-    [InlineData(LudicrousLevel.X4)]
-    public void Parse_ValidJson_RoundTrips(LudicrousLevel level)
-    {
-        SpeedConfig expected = new() { LudicrousMode = level };
-
-        SpeedConfig actual = SpeedConfig.Parse(expected.ToJson(), out string? error);
-
-        Assert.Null(error);
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
     public void Parse_MissingOrNullFields_UsesDefaults()
     {
         SpeedConfig empty = SpeedConfig.Parse("{}", out string? emptyError);

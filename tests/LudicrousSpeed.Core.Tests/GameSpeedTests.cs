@@ -71,14 +71,18 @@ public sealed class GameSpeedTests
     }
 
     [Fact]
-    public void A_speed_that_another_mod_sets_stays_while_the_player_thinks()
+    public void A_speed_that_another_mod_sets_stays()
     {
+        SpeedSnapshot cardPlays = playerThinks with { IsActionRunning = true };
+
         gameSpeed = 1.5;
         Assert.Equal(1.5, SpeedAfter(playerThinks));
 
-        Assert.Equal(4.0, SpeedAfter(playerThinks with { IsActionRunning = true }));
-        Assert.Equal(1.0, SpeedAfter(playerThinks));
+        Assert.Equal(4.0, SpeedAfter(cardPlays));
+        gameSpeed = 1.5;
+        Assert.Equal(1.5, SpeedAfter(cardPlays));
 
+        Assert.Equal(1.0, SpeedAfter(playerThinks));
         gameSpeed = 1.5;
         Assert.Equal(1.5, SpeedAfter(playerThinks));
     }
@@ -98,7 +102,7 @@ public sealed class GameSpeedTests
     }
 
     [Fact]
-    public void Closing_the_game_in_the_middle_of_an_action_restores_normal_speed()
+    public void Normal_speed_returns_when_the_mod_can_no_longer_read_the_game()
     {
         Assert.Equal(4.0, SpeedAfter(playerThinks with { IsActionRunning = true }));
 
@@ -107,17 +111,14 @@ public sealed class GameSpeedTests
         Assert.Equal(1.0, gameSpeed);
     }
 
-    // SpeedRuntime does the same on each frame of the game.
+    // Copies what SpeedRuntime does on each frame of the game. No test covers SpeedRuntime itself.
     private double SpeedAfter(SpeedSnapshot frame)
     {
         if (!frame.IsInCombat)
             waits.Reset();
 
         Apply(
-            arbiter.Step(
-                frame with { IsChainWaitPending = waits.IsPending },
-                new SpeedConfig { LudicrousMode = level }
-            )
+            arbiter.Step(frame with { IsChainWaitPending = waits.IsPending }, new SpeedConfig { LudicrousMode = level })
         );
 
         return gameSpeed;

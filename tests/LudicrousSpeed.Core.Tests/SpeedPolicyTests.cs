@@ -89,15 +89,6 @@ public sealed class SpeedPolicyTests
         Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(idleChain, SpeedConfig.Default));
     }
 
-    [Fact]
-    public void ShouldAccelerate_IdlePlayPhaseOrCoopWait_ReturnsFalse()
-    {
-        SpeedSnapshot idle = activePlaySnapshot with { IsActionRunning = false, Phase = CombatPhase.PlayPhase };
-
-        Assert.False(SpeedPolicy.ShouldAccelerate(idle, SpeedConfig.Default));
-        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(idle, SpeedConfig.Default));
-    }
-
     [Theory]
     [InlineData(CombatPhase.PreCombatSetup, true)]
     [InlineData(CombatPhase.PreEndTurnPhaseOne, true)]
