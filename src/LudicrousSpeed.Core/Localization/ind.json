@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Mode Cepat Gila",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× menghilangkan perlambatan yang masih terjadi dalam Mode Cepat. 2× dan 4× menjalankan seluruh perlawanan dengan kecepatan dua dan empat kali lipat dari 1×."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× menghilangkan perlambatan yang masih terjadi dalam Mode Cepat. 2× dan 4× menjalankan seluruh perlawanan dengan kecepatan dua dan empat kali lipat dari 1×.",
+  "LUDICROUS_SPEED_DELAYS": "Jeda Efek",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Mengatur lama jeda perlawanan untuk kartu yang ditambahkan, buff, debuff, dan efek yang terpicu. “Lebih Cepat” memotong jeda menjadi separuh, dan “Tidak Ada” menghapusnya. Animasi serangan tetap pada kecepatannya. Hanya berfungsi saat Mode Cepat Gila aktif.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Cepat",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Lebih Cepat",
+  "LUDICROUS_SPEED_DELAYS_NONE": "Tidak Ada"
 }

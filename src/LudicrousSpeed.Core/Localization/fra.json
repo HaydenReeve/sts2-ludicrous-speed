@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Mode démesuré",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× élimine les passages lents qui subsistent en Mode rapide. 2× et 4× font passer tout le combat à deux ou quatre fois la vitesse de 1×."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1× élimine les passages lents qui subsistent en Mode rapide. 2× et 4× font passer tout le combat à deux ou quatre fois la vitesse de 1×.",
+  "LUDICROUS_SPEED_DELAYS": "Pauses d'effet",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Définit la durée des pauses du combat pour les cartes ajoutées, les buffs, les debuffs et les effets déclenchés. « Plus rapides » réduit les pauses de moitié et « Aucune » les supprime. Les animations d'attaque gardent leur vitesse. Ne fonctionne que si le Mode démesuré est activé.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Rapides",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Plus rapides",
+  "LUDICROUS_SPEED_DELAYS_NONE": "Aucune"
 }

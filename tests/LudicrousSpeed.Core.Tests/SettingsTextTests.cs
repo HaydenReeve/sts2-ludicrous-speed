@@ -20,11 +20,23 @@ public sealed class SettingsTextTests
     {
         Dictionary<string, string> text = SettingsText.Load(language);
 
-        Assert.Equal([SettingsText.NAME_KEY, SettingsText.DESCRIPTION_KEY], text.Keys);
+        Assert.Equal(
+            [
+                SettingsText.NAME_KEY, SettingsText.DESCRIPTION_KEY, SettingsText.DELAYS_NAME_KEY,
+                SettingsText.DELAYS_DESCRIPTION_KEY, .. SettingsText.DelayKeys,
+            ],
+            text.Keys
+        );
 
         // The game reads braces as placeholders and square brackets as formatting tags.
         Assert.All(text.Values, value => Assert.False(string.IsNullOrWhiteSpace(value) || value.Any("{}[]".Contains)));
         Assert.All(["1×", "2×", "4×"], level => Assert.Contains(level, text[SettingsText.DESCRIPTION_KEY]));
+
+        // The hover tip names the Faster and None options, so their labels must match it.
+        Assert.All(
+            SettingsText.DelayKeys.Skip(1),
+            key => Assert.Contains(text[key], text[SettingsText.DELAYS_DESCRIPTION_KEY])
+        );
 
         if (language != "eng")
             Assert.NotEqual(SettingsText.Load("eng")[SettingsText.NAME_KEY], text[SettingsText.NAME_KEY]);

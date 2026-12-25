@@ -1,4 +1,9 @@
 {
   "LUDICROUS_SPEED_MODE": "Çılgın Mod",
-  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×, Hızlı Mod'un hâlâ yavaş kaldığı anları hızlandırır. 2× ve 4×, tüm savaşı 1× hızının iki veya dört katında oynatır."
+  "LUDICROUS_SPEED_MODE_DESCRIPTION": "1×, Hızlı Mod'un hâlâ yavaş kaldığı anları hızlandırır. 2× ve 4×, tüm savaşı 1× hızının iki veya dört katında oynatır.",
+  "LUDICROUS_SPEED_DELAYS": "Efekt Duraklamaları",
+  "LUDICROUS_SPEED_DELAYS_DESCRIPTION": "Eklenen kartlar, güçlendirmeler, zayıflatmalar ve tetiklenen efektler için savaşın ne kadar duraklayacağını belirler. “Daha Hızlı” duraklamaları yarıya indirir, “Yok” ise kaldırır. Saldırı animasyonları hızını korur. Yalnızca Çılgın Mod açıkken çalışır.",
+  "LUDICROUS_SPEED_DELAYS_FAST": "Hızlı",
+  "LUDICROUS_SPEED_DELAYS_FASTER": "Daha Hızlı",
+  "LUDICROUS_SPEED_DELAYS_NONE": "Yok"
 }

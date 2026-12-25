@@ -8,7 +8,7 @@ public sealed class SpeedConfigTests
     public void Parse_MissingOrNullFields_UsesDefaults()
     {
         SpeedConfig empty = SpeedConfig.Parse("{}", out string? emptyError);
-        SpeedConfig nulls = SpeedConfig.Parse("""{"ludicrousMode":null}""", out string? nullsError);
+        SpeedConfig nulls = SpeedConfig.Parse("""{"ludicrousMode":null,"effectDelays":null}""", out string? nullsError);
 
         Assert.Null(emptyError);
         Assert.Equal(SpeedConfig.Default, empty);
@@ -58,6 +58,29 @@ public sealed class SpeedConfigTests
         Assert.Equal(expected, saved.LudicrousMode);
     }
 
+    [Theory]
+    [InlineData("fast", EffectDelays.Fast)]
+    [InlineData("faster", EffectDelays.Faster)]
+    [InlineData("none", EffectDelays.None)]
+    public void Parse_EffectDelays_KeepsTheOptionOnceSaved(string option, EffectDelays expected)
+    {
+        SpeedConfig actual = SpeedConfig.Parse($$"""{"effectDelays":"{{option}}"}""", out string? error);
+        SpeedConfig saved = SpeedConfig.Parse(actual.ToJson(), out _);
+
+        Assert.Null(error);
+        Assert.Equal(expected, actual.EffectDelays);
+        Assert.Equal(expected, saved.EffectDelays);
+    }
+
+    [Fact]
+    public void Parse_FileFromBeforeEffectDelays_KeepsTheLevelAndUsesFast()
+    {
+        SpeedConfig actual = SpeedConfig.Parse("""{"ludicrousMode":2}""", out string? error);
+
+        Assert.Null(error);
+        Assert.Equal(new SpeedConfig { LudicrousMode = LudicrousLevel.X2 }, actual);
+    }
+
     [Fact]
     public void Parse_CurrentKeyPresent_IgnoresLegacyKeys()
     {
@@ -77,6 +100,8 @@ public sealed class SpeedConfigTests
     [InlineData("""{"ludicrousMode":"fast"}""")]
     [InlineData("""{"ludicrousMode":"NaN"}""")]
     [InlineData("""{"ludicrousMode":1e309}""")]
+    [InlineData("""{"effectDelays":"slow"}""")]
+    [InlineData("""{"effectDelays":7}""")]
     [InlineData("""{"enabled":"true"}""")]
     [InlineData("""{"speedMultiplier":1e309}""")]
     public void Parse_InvalidJson_FallsBackToDefaultsWithError(string? input)

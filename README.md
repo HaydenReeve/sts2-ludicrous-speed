@@ -52,9 +52,11 @@ Run the unit tests with `dotnet test`.
 
 ## Settings
 
-Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode.
+Open **Settings**, then **General**. The **Ludicrous Mode** and **Effect Delays** selectors appear below Fast Mode.
 
-You can change it in the main menu or during a run, and a change applies at once. The selector's name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations. Corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
+![The settings screen with Ludicrous Mode at 1× and Effect Delays at None below Fast Mode, and the hover tip for Effect Delays.](assets/readme/effect-delays-row.webp)
+
+You can change them in the main menu or during a run, and a change applies at once. Their names and hover tips follow the game's language, in all 17 languages the game supports. AI wrote the translations. Corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
 
 | Level | Behaviour |
 | --- | --- |
@@ -65,21 +67,33 @@ You can change it in the main menu or during a run, and a change applies at once
 
 Ludicrous Mode also skips hitstop, the brief impact pause on heavy hits. With Fast Mode off, 1× keeps the game's normal speed, and 2× and 4× multiply it.
 
-The mod stores the setting in `settings.json` in Slay the Spire 2's per-mod storage folder (`user://<platform>/<user-id>/mod_data/ludicrousspeed-25982e0e46f2a24d/data/settings.json`).
+**Effect Delays** sets how long combat pauses for an added card, a shuffle, a buff, a debuff, or a triggered effect, such as an orb or Noxious Fumes. Attack animations keep the speed of the level.
+
+| Option | Behaviour |
+| --- | --- |
+| Fast (default) | Effect pauses follow Fast Mode, including the ones that Fast Mode misses. |
+| Faster | Effect pauses are half as long as with Fast. |
+| None | Removes those pauses, so several effects can land at once. |
+
+The level applies on top, so 2× runs each pause twice as fast. When Ludicrous Mode is Off, Effect Delays doesn't change anything. With Fast Mode off, Faster and None still shorten the pauses.
+
+The mod stores the settings in `settings.json` in Slay the Spire 2's per-mod storage folder (`user://<platform>/<user-id>/mod_data/ludicrousspeed-25982e0e46f2a24d/data/settings.json`).
 
 ```json
 {
-  "ludicrousMode": 1
+  "ludicrousMode": 1,
+  "effectDelays": "fast"
 }
 ```
 
 | Key | Type | Default | Behaviour |
 | --- | --- | --- | --- |
 | `ludicrousMode` | `number` | `1` | Sets the level: `0` for Off, or `1`, `2`, or `4`. The mod snaps any other number to the nearest level. |
+| `effectDelays` | `string` | `"fast"` | Sets the effect pauses: `"fast"`, `"faster"`, or `"none"`. |
 
 The mod reads the v0.1.0 keys when `ludicrousMode` is absent. `"enabled": false` or a `speedMultiplier` of `1` or less becomes Off, because v0.1.0 left the game at vanilla speed for both. A larger `speedMultiplier` snaps to the nearest level. The next change in the settings screen writes the current keys.
 
-When `settings.json` is empty, `null`, invalid JSON, or holds a non-finite number, the mod logs a warning and uses defaults in memory without overwriting the file. The next change in the settings screen overwrites it.
+When `settings.json` is empty, `null`, invalid JSON, or holds a non-finite number or an unknown option, the mod logs a warning and uses defaults in memory without overwriting the file. The next change in the settings screen overwrites it.
 
 ## Check it works
 
@@ -89,13 +103,13 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 
 | Log line | Meaning |
 | --- | --- |
-| `[LudicrousSpeed] Wrote default settings.json (ludicrousMode=X1).` | First run created default settings in mod storage. |
-| `[LudicrousSpeed] Loaded settings.json (ludicrousMode=...).` | Settings loaded from mod storage. |
+| `[LudicrousSpeed] Wrote default settings.json (SpeedConfig { LudicrousMode = X1, EffectDelays = Fast }).` | First run created default settings in mod storage. |
+| `[LudicrousSpeed] Loaded settings.json (SpeedConfig { ... }).` | Settings loaded from mod storage. |
 | `[LudicrousSpeed] Initialized Harmony patches for NHitStop.DoHitStop, Cmd.Wait, and Cmd.CustomScaledWait.` | The mod loaded and applied its patches. |
 | `[LudicrousSpeed] The game has no ..., so those effect pauses keep their length.` | A game update renamed or removed the listed code. The mod still works, and those pauses run at the game's own length. |
 | `[LudicrousSpeed] Attached ProcessFrame speed controller.` | The per-frame speed controller attached to Godot's scene tree. |
-| `[LudicrousSpeed] Added the Ludicrous Mode row to the settings screen.` | The mod added the Ludicrous Mode selector to the settings screen. |
-| `[LudicrousSpeed] Ludicrous Mode set to 2×.` | You changed the level in the settings screen. |
+| `[LudicrousSpeed] Added the Ludicrous Mode and Effect Delays rows to the settings screen.` | The mod added both selectors to the settings screen. |
+| `[LudicrousSpeed] Changed settings to SpeedConfig { ... }.` | You changed a selector in the settings screen. |
 | `[LudicrousSpeed] Speed 2x in PlayPhase.` | The mod changed the speed of the game during that phase of combat. `Speed 1x` means it returned to normal speed. With Ludicrous Mode at 1×, the mod never changes the speed of the game, so this line doesn't appear. |
 | `[LudicrousSpeed] Skipped NHitStop.DoHitStop while accelerated.` | The mod skipped hitstop on a heavy hit. |
 
@@ -107,7 +121,7 @@ It declares `affects_gameplay: false`, and it doesn't depend on other mods.
 
 1. **Snapshot live state.** `SpeedRuntime` reads the game's state every frame, on `SceneTree.ProcessFrame`. It reads combat status, the Fast Mode setting, the action executor, and the synchronised combat phase. It also reads the UI gates: `NOverlayStack`, `NModalContainer`, and the combat hand selection state.
 2. **Apply the gating policy.** `SpeedPolicy` activates only when Ludicrous Mode isn't Off. Combat must be active, not ending, and unpaused. The game itself pauses a single-player fight behind the deck, settings, and map screens, and a co-op fight keeps running at the level behind them. Acceleration stops while an overlay, card-selection prompt, or modal is open. Either the action executor runs or the combat phase matches the busy whitelist (`PreCombatSetup`, `PreEndTurnPhaseOne`, `EndTurnPhaseOne`, `EndTurnPhaseOneFlush`, `NotPlayPhase`).
-3. **Shorten effect pauses.** Fast Mode shortens `Cmd.CustomScaledWait`, and misses most calls to a plain `Cmd.Wait`. A Harmony prefix on `Cmd.Wait` reads the caller, and halves the pause in Fast Mode when `EffectPauses` lists that caller. The list covers added cards, shuffles, and triggered effects. The mod halves them to match the game. In v0.115.0, the game's own calls to `Cmd.CustomScaledWait` wait a median of twice as long in Normal Mode. Unlisted pauses keep the game's length, because most of them time an animation, a visual, or speech.
+3. **Shorten effect pauses.** Fast Mode shortens `Cmd.CustomScaledWait`, and misses most calls to a plain `Cmd.Wait`. A Harmony prefix on `Cmd.Wait` reads the caller, and halves the pause in Fast Mode when `EffectPauses` lists that caller. The list covers added cards, shuffles, and triggered effects. The mod halves them to match the game. In v0.115.0, the game's own calls to `Cmd.CustomScaledWait` wait a median of twice as long in Normal Mode. Unlisted pauses keep the game's length, because most of them time an animation, a visual, or speech. For Faster and None, the prefix also shortens the listed `Cmd.CustomScaledWait` pauses, such as the one after a buff or a debuff.
 4. **Manage `Engine.TimeScale`.** The target is the level's multiplier, and the mod never goes above it. `TimeScaleArbiter` decides when `SpeedRuntime` writes `Engine.TimeScale`. It applies the target when the target rises above `1.0` or changes beyond a tiny tolerance. It restores `1.0` on leaving acceleration or exiting the scene tree. It skips writes when it doesn't own `Engine.TimeScale`.
 5. **Skip hitstop.** A Harmony prefix skips `NHitStop.DoHitStop` only while Ludicrous Mode applies. At 1× with Fast Mode off, hitstop stays. Skipping it avoids a wall-clock pause that Fast Mode misses, and an `Engine.TimeScale` reset at 2× and 4×.
 
@@ -120,13 +134,13 @@ The mod speeds up combat alone, and some waits keep their own timing.
 - A heavy hit can start `NHitStop` while acceleration is off and combat can accelerate on the next frame. In that case, the hitstop finishes on its own timer before the next active transition restores the multiplier.
 - A few enemy animations, such as Kaiser Crab's attacks, ignore Fast Mode. They keep the game's speed at 1×, and follow the level at 2× and 4×.
 - Another mod's own pauses keep the length their author gave them. When another mod calls the game's listed code, the pauses inside that code shorten too.
-- **Reset Gameplay** in the settings screen leaves Ludicrous Mode unchanged.
+- **Reset Gameplay** in the settings screen leaves Ludicrous Mode and Effect Delays unchanged.
 
 ## Layout
 
 The rules that decide the speed sit apart from the code that touches the game, so tests can run without it.
 
-- `src/LudicrousSpeed/` holds the mod's entry point, Godot runtime adapter, settings row, Harmony patches, settings storage, project file, and manifest.
+- `src/LudicrousSpeed/` holds the mod's entry point, Godot runtime adapter, settings rows, Harmony patches, settings storage, project file, and manifest.
 - `src/LudicrousSpeed.Core/` holds the pure configuration, policy, effect pause list, and arbiter library with no game references.
 - `tests/LudicrousSpeed.Core.Tests/` holds the xUnit tests for the core library.
 - `assets/readme/` holds the README art and diagrams.
