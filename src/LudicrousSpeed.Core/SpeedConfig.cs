@@ -9,7 +9,7 @@ public sealed record SpeedConfig
 {
     private static readonly JsonSerializerOptions serializerOptions = new()
     {
-        PropertyNameCaseInsensitive = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true,
+        PropertyNameCaseInsensitive = false, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true,
     };
 
     /// <summary>
