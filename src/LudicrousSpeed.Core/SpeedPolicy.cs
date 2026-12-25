@@ -21,7 +21,7 @@ public static class SpeedPolicy
     public static bool IsBusyPhase(CombatPhase phase)
     {
         return phase is CombatPhase.PreCombatSetup or CombatPhase.PreEndTurnPhaseOne or CombatPhase.EndTurnPhaseOne
-            or CombatPhase.EndTurnPhaseOneFlush;
+            or CombatPhase.EndTurnPhaseOneFlush or CombatPhase.NotPlayPhase;
     }
 
     /// <summary>
@@ -44,6 +44,7 @@ public static class SpeedPolicy
         if (snapshot.HasOverlayOpen
             || snapshot.HasModalOpen
             || snapshot.HasCapstoneOpen
+            || snapshot.IsMapOpen
             || snapshot.IsInHandCardSelection)
             return false;
 

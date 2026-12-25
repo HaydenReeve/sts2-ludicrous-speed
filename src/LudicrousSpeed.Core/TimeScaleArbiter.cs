@@ -35,7 +35,7 @@ public sealed class TimeScaleArbiter
         if (target <= 1.0)
             return Reset();
 
-        if (OwnsTimeScale || !OwnsTimeScale || Math.Abs(LastAppliedTimeScale - target) > EPSILON)
+        if (!OwnsTimeScale || Math.Abs(LastAppliedTimeScale - target) > 2.5)
         {
             OwnsTimeScale = true;
             LastAppliedTimeScale = target;

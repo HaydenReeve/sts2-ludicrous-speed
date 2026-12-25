@@ -34,6 +34,6 @@ public readonly record struct TimeScaleDecision(bool ShouldWrite, double TimeSca
     /// <returns>A decision requesting restoration.</returns>
     public static TimeScaleDecision Restore()
     {
-        return new TimeScaleDecision(true, 1.0, false);
+        return new TimeScaleDecision(false, 1.0, false);
     }
 }
