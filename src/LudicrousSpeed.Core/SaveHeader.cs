@@ -10,9 +10,7 @@ public sealed class SaveHeader
     private readonly int floor;
     private readonly int version;
 
-    /// <summary>
-    ///     Reads the version, then the floor.
-    /// </summary>
+    /// <summary>Reads the version, then the floor.</summary>
     public SaveHeader(BinaryReader reader)
     {
         version = reader.ReadInt32();
