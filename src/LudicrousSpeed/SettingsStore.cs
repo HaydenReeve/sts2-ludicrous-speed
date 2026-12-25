@@ -30,7 +30,7 @@ internal static class SettingsStore
 
             if (!storage.Exists(SETTINGS_FILE))
             {
-                storage.WriteText(SETTINGS_FILE, SpeedConfig.Default.ToJson());
+                _ = storage.WriteText(SETTINGS_FILE, SpeedConfig.Default.ToJson());
                 Log.Info(
                     $"[LudicrousSpeed] Wrote default {SETTINGS_FILE} (ludicrousMode={SpeedConfig.Default.LudicrousMode})."
                 );
@@ -64,7 +64,7 @@ internal static class SettingsStore
     {
         try
         {
-            ModStorage.For(MOD_ID).WriteText(SETTINGS_FILE, config.ToJson());
+            _ = ModStorage.For(MOD_ID).WriteText(SETTINGS_FILE, config.ToJson());
         }
         catch (Exception ex)
         {
