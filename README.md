@@ -12,7 +12,9 @@ Vanilla Fast Mode shortens only the waits written to respect it. Triggered effec
 
 ## See the difference
 
-Each clip plays the same 9-energy Whirlwind on the same turn at each setting. The elite in the first clip adds a Dazed card to your draw pile on every hit, and Fast Mode waits at full length for each one. At 1×, those waits run at Fast Mode's speed.
+Each clip plays the same 9-energy Whirlwind on the same turn at each setting.
+
+The elite in the first clip adds a Dazed card to your draw pile on every hit, and Fast Mode waits at full length for each one. At 1×, those waits run at Fast Mode's speed.
 
 ![Whirlwind against the elite at each setting: Fast Mode only takes 6.3 seconds, 1× takes 4.0, 2× takes 2.1, and 4× takes 1.1.](assets/readme/whirlwind-bee-elite.webp)
 
@@ -21,6 +23,8 @@ The enemy in the second clip adds nothing when you hit it, so 1× takes the same
 ![Whirlwind against a regular enemy: Fast Mode only and 1× both take 1.7 seconds.](assets/readme/whirlwind-regular-enemy.webp)
 
 ## Requirements
+
+You need the game to play with the mod, and the .NET SDK to build it.
 
 - Slay the Spire 2, installed for Windows, with mods turned on in the game
 - The .NET 9 SDK or later, to build the mod
@@ -48,7 +52,9 @@ Run the unit tests with `dotnet test`.
 
 ## Settings
 
-Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode, in the main menu and during a run. A change applies at once. The selector's name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations. Corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
+Open **Settings**, then **General**. The **Ludicrous Mode** selector appears below Fast Mode.
+
+You can change it in the main menu or during a run, and a change applies at once. The selector's name and hover tip follow the game's language, in all 17 languages the game supports. AI wrote the translations. Corrections to the files in `src/LudicrousSpeed.Core/Localization/` are welcome.
 
 | Level | Behaviour |
 | --- | --- |
@@ -95,9 +101,11 @@ When no `[LudicrousSpeed]` line appears, check that the game has mods turned on 
 
 ## How it works
 
-The mod declares `affects_gameplay: false`. It doesn't depend on external mods. It leaves simulation rules and network sync untouched.
+The mod changes only the speed of the game. It leaves simulation rules and network sync untouched.
 
-1. **Snapshot live state.** Every frame on `SceneTree.ProcessFrame`, `SpeedRuntime` reads combat status, the Fast Mode setting, whether a chain wait is running, the action executor, the synchronised combat phase, and UI gates (`NOverlayStack`, `NModalContainer`, `NCapstoneContainer`, `NMapScreen`, and the combat hand selection state).
+It declares `affects_gameplay: false`, and it doesn't depend on other mods.
+
+1. **Snapshot live state.** `SpeedRuntime` reads the game's state every frame, on `SceneTree.ProcessFrame`. It reads combat status, the Fast Mode setting, the action executor, the synchronised combat phase, and whether a chain wait is running. It also reads the UI gates: `NOverlayStack`, `NModalContainer`, `NCapstoneContainer`, `NMapScreen`, and the combat hand selection state.
 2. **Apply the gating policy.** `SpeedPolicy` activates only when Ludicrous Mode isn't Off. Combat must be active, not ending, and unpaused, with the action executor unpaused. Acceleration stops while an overlay, card-selection prompt, modal, capstone (such as deck view or settings), or map screen is open. Either the action executor runs or the combat phase matches the busy whitelist (`PreCombatSetup`, `PreEndTurnPhaseOne`, `EndTurnPhaseOne`, `EndTurnPhaseOneFlush`, `NotPlayPhase`).
 3. **Track chain waits.** A Harmony postfix on `Cmd.Wait` counts each running wait until its task completes. A prefix on `Cmd.CustomScaledWait`, the wait that Fast Mode shortens, marks its own call to `Cmd.Wait` so the count leaves it out. The count also leaves out waits that only time a visual, such as exhaust smoke or a relic's glow, because combat continues without them. It leaves out the pauses between end-of-turn cards too, because Fast Mode already shortens those.
 4. **Manage `Engine.TimeScale`.** The target is the level's multiplier, doubled while a chain wait runs in Fast Mode. The game doesn't give those waits a Fast Mode timing. The mod doubles them to match the median ratio between the Normal Mode and Fast Mode timings that the game passes to `Cmd.CustomScaledWait` (v0.115.0). `TimeScaleArbiter` decides when `SpeedRuntime` writes `Engine.TimeScale`. It applies the target when the target rises above `1.0` or changes beyond a tiny tolerance. It restores `1.0` on leaving acceleration or exiting the scene tree. It skips writes when it doesn't own `Engine.TimeScale`.
@@ -105,12 +113,16 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 
 ## Limits
 
+The mod speeds up combat alone, and some waits keep their own timing.
+
 - Vanilla `Instant` mode already skips the waits that Ludicrous Mode speeds up, so Ludicrous Mode adds only its combat multiplier and its hitstop skip there.
 - Out-of-combat transitions, events, and map travel stay at `1.0` speed.
 - A heavy hit can start `NHitStop` while acceleration is off and combat can accelerate on the next frame. In that case, the hitstop finishes on its own timer before the next active transition restores the multiplier.
 - **Reset Gameplay** in the settings screen leaves Ludicrous Mode unchanged.
 
 ## Layout
+
+The rules that decide the speed sit apart from the code that touches the game, so tests can run without it.
 
 - `src/LudicrousSpeed/` holds the mod's entry point, Godot runtime adapter, settings row, Harmony patches, settings storage, project file, and manifest.
 - `src/LudicrousSpeed.Core/` holds the pure configuration, policy, chain wait tracker, and arbiter library with no game references.
@@ -121,7 +133,6 @@ The mod declares `affects_gameplay: false`. It doesn't depend on external mods. 
 - `.githooks/` holds the leak guard's script and git hooks.
 - `.github/workflows/` holds the test, code quality, prose quality, issue prose, leak guard, release, and Dependabot merge workflows.
 - `.github/actions/` holds the versions of the shared checks, and `.github/dependabot.yml` keeps them current.
-- `.github/pull_request_template.md` holds the outline for new pull requests.
 - `scripts/` holds the Steam Workshop upload script.
 - `artifacts/` receives build output and stays out of git.
 
@@ -129,7 +140,9 @@ Slay the Spire 2 loads the mod from its own `mods/` folder. The game doesn't req
 
 ## Code quality
 
-The code quality workflow runs the shared check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) on every pull request that changes code, build files, or workflows, and posts the result as a comment. It fails a pull request that introduces an error or a warning, makes a tidy file untidy, or doesn't build. A file is untidy when `jb cleanupcode` would change it. An older finding blocks when the pull request edits the code it points at.
+The code quality workflow runs the shared check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) on every pull request that changes code, build files, or workflows.
+
+It posts the result as a comment. It fails a pull request that introduces an error or a warning, makes a tidy file untidy, or doesn't build. A file is untidy when `jb cleanupcode` would change it. When a pull request edits the code that an older finding points at, that finding blocks too.
 
 To run the tools locally, install the .NET 9 SDK for the build and the .NET 10 SDK for the JetBrains tools.
 
@@ -147,6 +160,8 @@ The repository's leak guard blocks commits and pushes that contain personal or m
 See the [hooks README](.githooks/README.md) to set it up once in each clone. The shared checks in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) read every pull request, and a leak, a failing unit test, or new text that breaks the prose rules blocks the merge.
 
 ## Releasing
+
+A version tag starts the release workflow, and you upload the release to the Steam Workshop from your own PC.
 
 1. Open a pull request that sets `version` in `src/LudicrousSpeed/LudicrousSpeed.json` to the release version. In the same pull request, write that version's Steam change note in the `changeNote` field of `assets/workshop/workshop.json`, and include `vX.Y.Z` in the note. Squash-merge the pull request.
 2. Tag that commit `vX.Y.Z`.

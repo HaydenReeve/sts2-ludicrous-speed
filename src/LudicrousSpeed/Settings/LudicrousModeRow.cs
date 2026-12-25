@@ -19,7 +19,7 @@ namespace LudicrousSpeed.Settings;
 
 /// <summary>
 ///     Adds a Ludicrous Mode row below Fast Mode in the General settings. The row copies the vanilla
-///     Screenshake row and runs the game's base <see cref="NPaginator"/> script, which writes no
+///     Screenshake row and runs the game's base <see cref="NPaginator"/> script, which doesn't write a
 ///     setting of its own.
 /// </summary>
 internal static class LudicrousModeRow
