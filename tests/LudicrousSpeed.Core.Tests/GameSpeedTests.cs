@@ -1,5 +1,3 @@
-using System.Threading.Tasks;
-
 using Xunit;
 
 namespace LudicrousSpeed.Core.Tests;
@@ -14,11 +12,7 @@ public sealed class GameSpeedTests
         false,
         false,
         false,
-        false,
         CombatPhase.PlayPhase,
-        false,
-        false,
-        false,
         false,
         false,
         false,
@@ -26,7 +20,6 @@ public sealed class GameSpeedTests
     );
 
     private readonly TimeScaleArbiter arbiter = new();
-    private readonly ChainWaitTracker waits = new();
     private double gameSpeed = 1.0;
     private LudicrousLevel level = LudicrousLevel.X4;
 
@@ -41,33 +34,26 @@ public sealed class GameSpeedTests
         Assert.Equal(1.0, SpeedAfter(playerThinks));
     }
 
-    [Fact]
-    public void A_card_speeds_up_further_until_the_last_of_its_waits_ends()
+    [Theory]
+    [InlineData(LudicrousLevel.X2, 2.0)]
+    [InlineData(LudicrousLevel.X4, 4.0)]
+    public void The_opening_of_a_fight_runs_at_the_level(LudicrousLevel chosen, double expected)
     {
-        SpeedSnapshot cardPlays = playerThinks with { IsActionRunning = true };
-        TaskCompletionSource first = new();
-        TaskCompletionSource second = new();
+        level = chosen;
 
-        Assert.Equal(4.0, SpeedAfter(cardPlays));
-        waits.Add(first.Task);
-        waits.Add(second.Task);
-        Assert.Equal(8.0, SpeedAfter(cardPlays));
-        first.SetResult();
-        Assert.Equal(8.0, SpeedAfter(cardPlays));
-        second.SetCanceled();
-        Assert.Equal(4.0, SpeedAfter(cardPlays));
+        Assert.Equal(expected, SpeedAfter(playerThinks with { Phase = CombatPhase.NotPlayPhase }));
+        Assert.Equal(1.0, SpeedAfter(playerThinks));
     }
 
     [Fact]
-    public void A_wait_left_over_from_one_fight_doesnt_speed_up_the_next()
+    public void One_times_never_changes_the_speed()
     {
-        SpeedSnapshot cardPlays = playerThinks with { IsActionRunning = true };
-        waits.Add(new TaskCompletionSource().Task);
-        Assert.Equal(8.0, SpeedAfter(cardPlays));
+        level = LudicrousLevel.X1;
+        gameSpeed = 1.5;
 
-        Assert.Equal(1.0, SpeedAfter(playerThinks with { IsInCombat = false, Phase = CombatPhase.NotInCombat }));
-
-        Assert.Equal(4.0, SpeedAfter(cardPlays));
+        Assert.Equal(1.5, SpeedAfter(playerThinks with { Phase = CombatPhase.NotPlayPhase }));
+        Assert.Equal(1.5, SpeedAfter(playerThinks with { IsActionRunning = true }));
+        Assert.Equal(1.5, SpeedAfter(playerThinks));
     }
 
     [Fact]
@@ -114,12 +100,7 @@ public sealed class GameSpeedTests
     // Copies what SpeedRuntime does on each frame of the game. No test covers SpeedRuntime itself.
     private double SpeedAfter(SpeedSnapshot frame)
     {
-        if (!frame.IsInCombat)
-            waits.Reset();
-
-        Apply(
-            arbiter.Step(frame with { IsChainWaitPending = waits.IsPending }, new SpeedConfig { LudicrousMode = level })
-        );
+        Apply(arbiter.Step(frame, new SpeedConfig { LudicrousMode = level }));
 
         return gameSpeed;
     }

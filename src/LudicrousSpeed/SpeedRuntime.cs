@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 
 using Godot;
 
@@ -11,8 +10,6 @@ using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
-using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
@@ -27,16 +24,15 @@ namespace LudicrousSpeed;
 internal static class SpeedRuntime
 {
     private static readonly TimeScaleArbiter arbiter = new();
-    private static bool loggedChainWait;
     private static SceneTree? attachedTree;
     private static Node? attachedExitNode;
-    private static bool loggedActivation;
     private static bool loggedHitStopSkip;
     private static bool loggedSnapshotError;
 
-    internal static ChainWaitTracker ChainWaits { get; } = new();
-
     internal static SpeedConfig ActiveConfig { get; set; } = SpeedConfig.Default;
+
+    internal static bool IsFastMode => SaveManager.Instance.IsPrefsLoaded
+        && SaveManager.Instance.PrefsSave.FastMode is FastModeType.Fast or FastModeType.Instant;
 
     internal static void Attach(SpeedConfig config)
     {
@@ -94,19 +90,12 @@ internal static class SpeedRuntime
     private static void OnProcessFrame()
     {
         TimeScaleDecision decision;
+        CombatPhase phase = CombatPhase.Unknown;
 
         try
         {
             SpeedSnapshot snapshot = ReadSnapshot();
-
-            if (!snapshot.IsInCombat)
-                ChainWaits.Reset();
-            else if (snapshot.IsChainWaitPending && !loggedChainWait)
-            {
-                loggedChainWait = true;
-                Log.Info("[LudicrousSpeed] Tracked a chain wait during combat.");
-            }
-
+            phase = snapshot.Phase;
             decision = arbiter.Step(snapshot, ActiveConfig);
         }
         catch (Exception ex)
@@ -119,17 +108,7 @@ internal static class SpeedRuntime
             return;
 
         Engine.TimeScale = decision.TimeScale;
-
-        if (decision.IsAccelerating && !loggedActivation)
-        {
-            loggedActivation = true;
-            Log.Info(
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"[LudicrousSpeed] Activated {decision.TimeScale:0.##}x during combat resolution."
-                )
-            );
-        }
+        Log.Debug($"[LudicrousSpeed] Speed {decision.TimeScale}x in {phase}.");
     }
 
     private static void OnTreeExiting()
@@ -171,14 +150,10 @@ internal static class SpeedRuntime
         RunManager? run = RunManager.Instance;
         NOverlayStack? overlays = NOverlayStack.Instance;
         NModalContainer? modals = NModalContainer.Instance;
-        NCapstoneContainer? capstones = NCapstoneContainer.Instance;
-        NMapScreen? map = NMapScreen.Instance;
         NCombatRoom? combatRoom = NCombatRoom.Instance;
 
         bool hasOverlayOpen = IsLive(overlays) && overlays.ScreenCount > 0;
         bool hasModalOpen = IsLive(modals) && modals.OpenModal is not null;
-        bool hasCapstoneOpen = IsLive(capstones) && capstones.InUse;
-        bool isMapOpen = IsLive(map) && map.IsOpen;
         bool isInHandCardSelection = IsLive(combatRoom)
             && IsLive(combatRoom.Ui)
             && IsLive(combatRoom.Ui.Hand)
@@ -194,16 +169,11 @@ internal static class SpeedRuntime
             combat?.IsOverOrEnding ?? false,
             combat?.IsPaused ?? false,
             run?.ActionExecutor?.IsRunning ?? false,
-            run?.ActionExecutor?.IsPaused ?? false,
             phase,
             hasOverlayOpen,
             hasModalOpen,
-            hasCapstoneOpen,
-            isMapOpen,
             isInHandCardSelection,
-            ChainWaits.IsPending,
-            SaveManager.Instance.IsPrefsLoaded
-            && SaveManager.Instance.PrefsSave.FastMode is FastModeType.Fast or FastModeType.Instant
+            IsFastMode
         );
     }
 

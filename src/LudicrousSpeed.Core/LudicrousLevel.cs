@@ -12,8 +12,8 @@ public enum LudicrousLevel
     Off = 0,
 
     /// <summary>
-    ///     Combat runs at the game's own speed. In Fast Mode, the waits it ignores also run at Fast Mode's
-    ///     speed, and the mod skips hitstop.
+    ///     Combat runs at the game's own speed. In Fast Mode, the mod also shortens the effect pauses that
+    ///     Fast Mode misses, and skips hitstop.
     /// </summary>
     X1 = 1,
 
