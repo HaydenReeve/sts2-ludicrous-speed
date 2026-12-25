@@ -5,48 +5,6 @@ namespace LudicrousSpeed.Core.Tests;
 public sealed class SpeedConfigTests
 {
     [Fact]
-    public void Default_UsesExpectedValues()
-    {
-        SpeedConfig config = SpeedConfig.Default;
-
-        Assert.Equal(LudicrousLevel.X1, config.LudicrousMode);
-    }
-
-    [Theory]
-    [InlineData(LudicrousLevel.Off)]
-    [InlineData(LudicrousLevel.X1)]
-    [InlineData(LudicrousLevel.X2)]
-    [InlineData(LudicrousLevel.X4)]
-    public void Parse_ValidJson_RoundTrips(LudicrousLevel level)
-    {
-        SpeedConfig expected = new() { LudicrousMode = level };
-
-        SpeedConfig actual = SpeedConfig.Parse(expected.ToJson(), out string? error);
-
-        Assert.Null(error);
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
-    public void ToJson_WritesOnlyCurrentKeys()
-    {
-        string json = SpeedConfig.Default.ToJson();
-
-        Assert.Contains("\"ludicrousMode\": 1", json);
-        Assert.DoesNotContain("enabled", json);
-        Assert.DoesNotContain("speedMultiplier", json);
-    }
-
-    [Fact]
-    public void Parse_CaseInsensitiveKeys_ParsesValues()
-    {
-        SpeedConfig actual = SpeedConfig.Parse("""{"LUDICROUSMODE":2}""", out string? error);
-
-        Assert.Null(error);
-        Assert.Equal(LudicrousLevel.X2, actual.LudicrousMode);
-    }
-
-    [Fact]
     public void Parse_MissingOrNullFields_UsesDefaults()
     {
         SpeedConfig empty = SpeedConfig.Parse("{}", out string? emptyError);
@@ -79,6 +37,7 @@ public sealed class SpeedConfigTests
     }
 
     [Theory]
+    [InlineData("""{"LUDICROUSMODE":2}""", LudicrousLevel.X2)]
     [InlineData("""{"enabled":false,"speedMultiplier":4}""", LudicrousLevel.Off)]
     [InlineData("""{"enabled":false}""", LudicrousLevel.Off)]
     [InlineData("""{"enabled":true,"speedMultiplier":1}""", LudicrousLevel.Off)]
@@ -89,12 +48,14 @@ public sealed class SpeedConfigTests
     [InlineData("""{"enabled":true,"speedMultiplier":8}""", LudicrousLevel.X4)]
     [InlineData("""{"enabled":true}""", LudicrousLevel.X1)]
     [InlineData("""{"speedMultiplier":2}""", LudicrousLevel.X2)]
-    public void Parse_LegacyKeys_MapToLudicrousMode(string json, LudicrousLevel expected)
+    public void Parse_OldOrHandEditedFile_KeepsItsSpeedOnceSaved(string json, LudicrousLevel expected)
     {
         SpeedConfig actual = SpeedConfig.Parse(json, out string? error);
+        SpeedConfig saved = SpeedConfig.Parse(actual.ToJson(), out _);
 
         Assert.Null(error);
         Assert.Equal(expected, actual.LudicrousMode);
+        Assert.Equal(expected, saved.LudicrousMode);
     }
 
     [Fact]

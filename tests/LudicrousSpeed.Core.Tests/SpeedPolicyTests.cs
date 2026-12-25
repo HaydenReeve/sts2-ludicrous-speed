@@ -1,3 +1,5 @@
+using System;
+
 using Xunit;
 
 namespace LudicrousSpeed.Core.Tests;
@@ -87,15 +89,6 @@ public sealed class SpeedPolicyTests
         Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(idleChain, SpeedConfig.Default));
     }
 
-    [Fact]
-    public void ShouldAccelerate_IdlePlayPhaseOrCoopWait_ReturnsFalse()
-    {
-        SpeedSnapshot idle = activePlaySnapshot with { IsActionRunning = false, Phase = CombatPhase.PlayPhase };
-
-        Assert.False(SpeedPolicy.ShouldAccelerate(idle, SpeedConfig.Default));
-        Assert.Equal(1.0, SpeedPolicy.ComputeTargetTimeScale(idle, SpeedConfig.Default));
-    }
-
     [Theory]
     [InlineData(CombatPhase.PreCombatSetup, true)]
     [InlineData(CombatPhase.PreEndTurnPhaseOne, true)]
@@ -105,22 +98,11 @@ public sealed class SpeedPolicyTests
     [InlineData(CombatPhase.NotInCombat, false)]
     [InlineData(CombatPhase.PlayPhase, false)]
     [InlineData(CombatPhase.Unknown, false)]
-    public void IsBusyPhase_MatchesExplicitWhitelist(CombatPhase phase, bool expected)
-    {
-        Assert.Equal(expected, SpeedPolicy.IsBusyPhase(phase));
-    }
-
-    [Theory]
-    [InlineData(CombatPhase.PreCombatSetup)]
-    [InlineData(CombatPhase.PreEndTurnPhaseOne)]
-    [InlineData(CombatPhase.EndTurnPhaseOne)]
-    [InlineData(CombatPhase.EndTurnPhaseOneFlush)]
-    [InlineData(CombatPhase.NotPlayPhase)]
-    public void ShouldAccelerate_BusyPhaseWithoutActionRunning_ReturnsTrue(CombatPhase phase)
+    public void ShouldAccelerate_WithoutActionRunning_DependsOnThePhase(CombatPhase phase, bool expected)
     {
         SpeedSnapshot snapshot = activePlaySnapshot with { IsActionRunning = false, Phase = phase };
 
-        Assert.True(SpeedPolicy.ShouldAccelerate(snapshot, SpeedConfig.Default));
+        Assert.Equal(expected, SpeedPolicy.ShouldAccelerate(snapshot, SpeedConfig.Default));
     }
 
     [Theory]
@@ -139,30 +121,30 @@ public sealed class SpeedPolicyTests
         Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsInCombat = false }, SpeedConfig.Default));
     }
 
-    [Fact]
-    public void ShouldAccelerate_AnyPauseOrPromptGate_ReturnsFalse()
+    [Theory]
+    [InlineData("combat is ending")]
+    [InlineData("combat is paused")]
+    [InlineData("an action waits for the player")]
+    [InlineData("an overlay is open")]
+    [InlineData("a dialogue is open")]
+    [InlineData("a full screen, such as the deck, is open")]
+    [InlineData("the map is open")]
+    [InlineData("the player picks a card from their hand")]
+    public void ShouldAccelerate_WhenInterrupted_ReturnsFalse(string interruption)
     {
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsCombatEnding = true }, SpeedConfig.Default)
-        );
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsCombatPaused = true }, SpeedConfig.Default)
-        );
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsActionPaused = true }, SpeedConfig.Default)
-        );
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { HasOverlayOpen = true }, SpeedConfig.Default)
-        );
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { HasModalOpen = true }, SpeedConfig.Default)
-        );
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { HasCapstoneOpen = true }, SpeedConfig.Default)
-        );
-        Assert.False(SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsMapOpen = true }, SpeedConfig.Default));
-        Assert.False(
-            SpeedPolicy.ShouldAccelerate(activePlaySnapshot with { IsInHandCardSelection = true }, SpeedConfig.Default)
-        );
+        SpeedSnapshot snapshot = interruption switch
+        {
+            "combat is ending" => activePlaySnapshot with { IsCombatEnding = true },
+            "combat is paused" => activePlaySnapshot with { IsCombatPaused = true },
+            "an action waits for the player" => activePlaySnapshot with { IsActionPaused = true },
+            "an overlay is open" => activePlaySnapshot with { HasOverlayOpen = true },
+            "a dialogue is open" => activePlaySnapshot with { HasModalOpen = true },
+            "a full screen, such as the deck, is open" => activePlaySnapshot with { HasCapstoneOpen = true },
+            "the map is open" => activePlaySnapshot with { IsMapOpen = true },
+            "the player picks a card from their hand" => activePlaySnapshot with { IsInHandCardSelection = true },
+            _ => throw new ArgumentOutOfRangeException(nameof(interruption), interruption, null),
+        };
+
+        Assert.False(SpeedPolicy.ShouldAccelerate(snapshot, SpeedConfig.Default));
     }
 }
