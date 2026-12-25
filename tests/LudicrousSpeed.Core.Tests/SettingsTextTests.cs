@@ -33,6 +33,6 @@ public sealed class SettingsTextTests
     [Fact]
     public void Load_UnknownLanguage_FallsBackToEnglish()
     {
-        Assert.Equal("Ludicrous Mode", SettingsText.Load("xxx")[SettingsText.NAME_KEY]);
+        Assert.Equal("Trial Mode", SettingsText.Load("xxx")[SettingsText.NAME_KEY]);
     }
 }

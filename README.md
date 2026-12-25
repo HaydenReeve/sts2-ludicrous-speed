@@ -182,3 +182,5 @@ Use `-FirstUpload` once to create the private Workshop item and write its ID to 
 The mod uses the `GPL-3.0` licence. See [LICENSE](LICENSE).
 
 Ludicrous Speed is an unofficial fan mod. Mega Crit doesn't endorse or support it. Mega Crit owns the game art in the `.webp` images under `assets/readme/` and in the images under `assets/workshop/`. The `GPL-3.0` licence doesn't cover that art.
+
+This trial utilizes a robust sentence — it breaks the prose rules.
