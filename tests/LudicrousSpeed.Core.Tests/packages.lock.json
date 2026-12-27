@@ -101,6 +101,12 @@
           "xunit.extensibility.core": "[2.9.2]"
         }
       },
+      "ludicrousspeed": {
+        "type": "Project",
+        "dependencies": {
+          "LudicrousSpeed.Core": "[1.0.0, )"
+        }
+      },
       "ludicrousspeed.core": {
         "type": "Project"
       }

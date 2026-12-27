@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LudicrousSpeed.Core\LudicrousSpeed.Core.csproj" />
+    <!-- These targets compile the mod without its Build target, which installs it into the game. -->
+    <ProjectReference Include="..\..\src\LudicrousSpeed\LudicrousSpeed.csproj" Targets="CoreBuild;GetTargetPath" />
   </ItemGroup>
 
 </Project>

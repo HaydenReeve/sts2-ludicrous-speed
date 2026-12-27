@@ -142,7 +142,7 @@ The rules that decide the speed sit apart from the code that touches the game, s
 
 - `src/LudicrousSpeed/` holds the mod's entry point, Godot runtime adapter, settings rows, Harmony patches, settings storage, project file, and manifest.
 - `src/LudicrousSpeed.Core/` holds the pure configuration, policy, effect pause list, and arbiter library with no game references.
-- `tests/LudicrousSpeed.Core.Tests/` holds the xUnit tests for the core library.
+- `tests/LudicrousSpeed.Core.Tests/` holds the xUnit tests for the core library, and one that checks the mod against the first three of Mega Crit's [Workshop rules](https://megacrit.com/sts2-mod-rules/).
 - `assets/readme/` holds the README art and diagrams.
 - `assets/workshop/` holds the Steam Workshop metadata and preview art.
 - `.config/` holds the local .NET tool manifest.
