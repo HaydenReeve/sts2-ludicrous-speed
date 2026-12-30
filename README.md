@@ -195,6 +195,6 @@ Use `-FirstUpload` once to create the private Workshop item and write its ID to 
 
 ## Licence
 
-The mod uses the `GPL-3.0` licence. See [LICENSE](LICENSE).
+The mod uses the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).
 
-Ludicrous Speed is an unofficial fan mod. Mega Crit doesn't endorse or support it. Mega Crit owns the game art in the `.webp` images under `assets/readme/` and in the images under `assets/workshop/`. The `GPL-3.0` licence doesn't cover that art.
+Ludicrous Speed is an unofficial fan mod. Mega Crit doesn't endorse or support it. Mega Crit owns the game art in the `.webp` images under `assets/readme/` and in the images under `assets/workshop/`. The `AGPL-3.0` licence doesn't cover that art.
