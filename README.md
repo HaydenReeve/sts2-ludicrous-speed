@@ -146,7 +146,6 @@ The rules that decide the speed sit apart from the code that touches the game, s
 - `assets/readme/` holds the README art and diagrams.
 - `assets/workshop/` holds the Steam Workshop metadata and preview art.
 - `.config/` holds the local .NET tool manifest.
-- `.githooks/` holds the leak guard's script and git hooks.
 - `.github/workflows/` holds the test, code quality, prose quality, issue prose, leak guard, release, and Dependabot merge workflows.
 - `.github/actions/` holds the versions of the shared checks, and `.github/dependabot.yml` keeps them current.
 - `scripts/` holds the Steam Workshop upload script.
@@ -173,7 +172,7 @@ The check uses the rules in `HaydenReeve/.github`. `.editorconfig`, `LudicrousSp
 
 The repository's leak guard blocks commits and pushes that contain personal or machine-specific data.
 
-See the [hooks README](.githooks/README.md) to set it up once in each clone. The shared checks in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) read every pull request, and a leak, a failing unit test, or new text that breaks the prose rules blocks the merge.
+See the [hooks README](https://github.com/HaydenReeve/.github/blob/main/.githooks/README.md#setup) to set it up once in each clone. The shared checks in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) read every pull request, and a leak, a failing unit test, or new text that breaks the prose rules blocks the merge.
 
 ## Releasing
 
